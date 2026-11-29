@@ -3,7 +3,6 @@ import { useEffect, useState, useRef } from "react";
 import type { ComponentRef } from "react";
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -15,10 +14,11 @@ import {
 } from "react-native";
 
 import { getRecipe, sendChat } from "@/api/recipes";
+import { addFavourite, deleteFavourite, fetchFavourite } from "@/api/server";
 import type { ChatMessage, Recipe, Suggestion } from "@/types/recipe";
 import { useProfile } from "@/context/profile";
 import { useAuth } from "@/context/auth";
-import { addFavourite, deleteFavourite, fetchFavourite } from "@/api/server";
+import { notify } from "@/lib/notify";
 
 // Opened from a suggestion card. Params arrive as strings, so the card and
 // ingredients are passed as JSON and parsed back here.
@@ -96,7 +96,7 @@ export default function RecipeScreen() {
         setSavedId(id);
       }
     } catch (err) {
-      Alert.alert("Couldn't update favourites", String(err));
+      notify("Couldn't update favourites", String(err));
     }
   }
 

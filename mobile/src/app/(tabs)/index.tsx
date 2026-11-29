@@ -2,7 +2,6 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -17,6 +16,7 @@ import { fetchIngredients, markIngredientsUsed, addIngredient as saveIngredient,
 import { Suggestion } from "@/types/recipe";
 import { useProfile } from "@/context/profile";
 import { useAuth } from "@/context/auth";
+import { notify } from "@/lib/notify";
 
 
 export default function IngredientsScreen() {
@@ -52,7 +52,7 @@ export default function IngredientsScreen() {
     try {
       setIngredients(await fetchIngredients(token));
     } catch (err) {
-      Alert.alert("Couldn't load ingredients", String(err));
+      notify("Couldn't load ingredients", String(err));
     }
   }
 
@@ -72,7 +72,7 @@ export default function IngredientsScreen() {
   async function suggestRecipe() {
     if (!token) return;
     if (selected.size === 0) {
-      Alert.alert("Pick some ingredients first");
+      notify("Pick some ingredients first");
       return;
     }
 
@@ -90,7 +90,7 @@ export default function IngredientsScreen() {
       setLastIngredients(chosen);
       setSuggestions(list);
     } catch (err) {
-      Alert.alert("Couldn't get suggestions", String(err));
+      notify("Couldn't get suggestions", String(err));
     } finally {
       setLoading(false);
     }
