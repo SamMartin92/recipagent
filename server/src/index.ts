@@ -1,5 +1,6 @@
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
+import { cors } from "hono/cors";
 import { randomUUID } from "node:crypto";
 
 import { db } from "./db.js";
@@ -7,6 +8,8 @@ import { checkPassword, hashPassword } from "./passwords.js";
 
 // userId is set by the session check below, for every /me/* route.
 const app = new Hono<{ Variables: { userId: number } }>();
+
+app.use("*", cors());
 
 const DEFAULT_BASICS = ["Oil", "Salt", "Pepper"];
 

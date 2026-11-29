@@ -1,7 +1,7 @@
-import * as SecureStore from "expo-secure-store";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 import { login, setOnUnauthorized } from "@/api/server";
+import { deleteItem, getItem, setItem } from "@/lib/storage";
 
 // Who is logged in. The token is saved on the phone (encrypted by the OS),
 // so you stay logged in after closing the app.
@@ -24,23 +24,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // On startup: load a saved login, if there is one.
   useEffect(() => {
     (async () => {
-      setToken(await SecureStore.getItemAsync("token"));
-      setUsername(await SecureStore.getItemAsync("username"));
+      setToken(await getItem("token"));
+      setUsername(await getItem("username"));
       setLoading(false);
     })();
   }, []);
 
   async function signIn(name: string, password: string) {
     const result = await login(name, password);
-    await SecureStore.setItemAsync("token", result.token);
-    await SecureStore.setItemAsync("username", result.username);
+    await setItem("token", result.token);
+    await setItem("username", result.username);
     setToken(result.token);
     setUsername(result.username);
   }
 
   async function signOut() {
-    await SecureStore.deleteItemAsync("token");
-    await SecureStore.deleteItemAsync("username");
+    await deleteItem("token");
+    await deleteItem("username");
     setToken(null);
     setUsername(null);
   }
