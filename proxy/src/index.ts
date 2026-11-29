@@ -12,6 +12,17 @@
  */
 const MODEL = "claude-haiku-4-5";
 const DEFAULT_BASICS = ["oil", "salt", "pepper"];
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+};
+
+function withCors(response: Response): Response {
+  const res = new Response(response.body, response);
+  for (const [key, value] of Object.entries(CORS_HEADERS)) res.headers.set(key, value);
+  return res;
+}
 
 type SuggestRequest = {
   ingredients: string[];
@@ -142,20 +153,23 @@ const RECIPE_TOOL = {
 
 export default {
   async fetch(request, env, ctx): Promise<Response> {
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
     if (request.method !== "POST") {
-      return new Response("Send a POST request", { status: 405 });
+      return withCors(new Response("Send a POST request", { status: 405 }));
     }
     if (!(await isLoggedIn(env, request.headers.get("Authorization")))) {
-      return Response.json({ error: "Not logged in" }, { status: 401 });
+      return withCors(Response.json({ error: "Not logged in" }, { status: 401 }));
     }
     try {
       const path = new URL(request.url).pathname;
       if (path === "/suggest") return await handleSuggest(request, env);
       if (path === "/recipe") return await handleRecipe(request, env);
       if (path === "/chat") return await handleChat(request, env);
-      return new Response("Not found", { status: 404 });
+      return withCors(new Response("Not found", { status: 404 }));
     } catch (err) {
-      return new Response(String(err), { status: 500 });
+      return withCors(new Response(String(err), { status: 500 }));
     }
   },
 } satisfies ExportedHandler<Env>;
