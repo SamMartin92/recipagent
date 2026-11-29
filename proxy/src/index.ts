@@ -152,22 +152,30 @@ const RECIPE_TOOL = {
 };
 
 export default {
-  async fetch(request, env, ctx): Promise<Response> {
+  async fetch(request, env): Promise<Response> {
+    // Browser's "may I?" check. First, before anything else.
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
+
     if (request.method !== "POST") {
       return withCors(new Response("Send a POST request", { status: 405 }));
     }
+
+    // Only logged-in users may use the LLM.
     if (!(await isLoggedIn(env, request.headers.get("Authorization")))) {
       return withCors(Response.json({ error: "Not logged in" }, { status: 401 }));
     }
+
     try {
       const path = new URL(request.url).pathname;
-      if (path === "/suggest") return await handleSuggest(request, env);
-      if (path === "/recipe") return await handleRecipe(request, env);
-      if (path === "/chat") return await handleChat(request, env);
-      return withCors(new Response("Not found", { status: 404 }));
+      let response: Response;
+      if (path === "/suggest") response = await handleSuggest(request, env);
+      else if (path === "/recipe") response = await handleRecipe(request, env);
+      else if (path === "/chat") response = await handleChat(request, env);
+      else response = Response.json({ error: "Not found" }, { status: 404 });
+
+      return withCors(response);   // ← the line that was missing
     } catch (err) {
       return withCors(new Response(String(err), { status: 500 }));
     }
