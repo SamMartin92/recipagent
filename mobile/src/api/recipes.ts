@@ -3,8 +3,6 @@ import type { Profile } from "../types/profile";
 
 // App talk to Cloudfare worker here. Cloudfare calls Anthropic API to get recipes.
 const PROXY_URL = process.env.EXPO_PUBLIC_PROXY_URL!;
-// What the Worker sends back.
-type ProxyResponse = { reply: string };
 
 // Every Worker request carries the login token, so the Worker can check it.
 function headers(token: string) {

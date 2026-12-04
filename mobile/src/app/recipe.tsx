@@ -26,7 +26,11 @@ export default function RecipeScreen() {
   const params = useLocalSearchParams<{ suggestion: string; ingredients: string; favouriteId?: string }>();
   const { token }= useAuth();
   const { profile } = useProfile();
-  const [ingredients, setIngredients] = useState<string[]>([]);
+  // Lazy initial state: the function runs once, on the first render. For a
+  // suggestion the ingredients are already in the params, so no effect needed.
+  const [ingredients, setIngredients] = useState<string[]>(() =>
+    params.ingredients ? (JSON.parse(params.ingredients) as string[]) : []
+  );
   const [savedId, setSavedId] = useState<number | null>(null);
 
   const [recipe, setRecipe] = useState<Recipe | null>(null);
@@ -58,10 +62,12 @@ export default function RecipeScreen() {
     // Opened from a suggestion card: generate the recipe.
     const suggestion = JSON.parse(params.suggestion!) as Suggestion;
     const list = JSON.parse(params.ingredients!) as string[];
-    setIngredients(list);
     getRecipe(token, suggestion, list, profile)
       .then(setRecipe)
       .catch((err) => setError(String(err)));
+    // `profile` is deliberately left out: editing the profile must not
+    // regenerate (and replace) the recipe on screen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.favouriteId, params.suggestion, params.ingredients, token]);
 
   async function send() {
@@ -103,7 +109,7 @@ export default function RecipeScreen() {
   if (error) {
     return (
       <View style={styles.center}>
-        <Text style={styles.error}>Couldn't load the recipe.{"\n"}{error}</Text>
+        <Text style={styles.error}>Couldn&apos;t load the recipe.{"\n"}{error}</Text>
       </View>
     );
   }

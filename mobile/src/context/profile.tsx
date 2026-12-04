@@ -21,12 +21,18 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   // (including right after loading). null = not loaded yet, so don't save.
   const lastSaved = useRef<string | null>(null); 
 
+  // Reset to the default profile when the user changes (log in/out). Setting
+  // state during render is React's recommended way to do this; doing it in an
+  // effect would render once with the old user's profile first.
+  const [prevToken, setPrevToken] = useState(token);
+  if (token !== prevToken) {
+    setPrevToken(token);
+    setProfileState(DEFAULT_PROFILE);
+  }
+
   useEffect(() => {
     lastSaved.current = null; // reset when the user changes
-    if (!token) {
-      setProfileState(DEFAULT_PROFILE);
-      return;
-    }
+    if (!token) return;
     fetchProfile(token)
       .then((loaded) => {
         lastSaved.current = JSON.stringify(loaded);

@@ -56,8 +56,14 @@ export default function IngredientsScreen() {
     }
   }
 
+  // Load once per login. State is set in the .then callback (not directly in
+  // the effect body), which is what effects are meant for: reacting to an
+  // external system (the server) finishing.
   useEffect(() => {
-    refresh();
+    if (!token) return;
+    fetchIngredients(token)
+      .then(setIngredients)
+      .catch((err) => notify("Couldn't load ingredients", String(err)));
   }, [token]);
 
   async function addIngredient() {
