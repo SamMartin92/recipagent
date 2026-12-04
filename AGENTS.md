@@ -111,13 +111,10 @@ phone / web app (mobile/)
 - Android APK built and working
 - logo and icons
 
-**Next**:
-- Apply the new icons (rebuild the APK, redeploy web).
-- Invite code for sign-up (right now anyone can create an account and use the Worker).
-- UI changes.
 
-**Later**:
-- Pages Git auto-deploy: root `mobile`, build command `npx expo export --platform web`, output `dist`, `NODE_VERSION` 22, watch `mobile/*`.
-- Server-side logout and session expiry.
-- Narrow CORS to the pages.dev origin.
-- Check the licence on the SVG Repo brain shape used in the logo.
+## Agent workflow
+- Stages: plan → (Sam approves) → implement → review → PR. Max 2 review rounds, then hand to Sam.
+- Instructions for each stage: `docs/agents/<stage>.md`
+- Each task's files: `agent-runs/<slug>/` (plan.md, review.md, log.md, screenshots/)
+- Run checks with `scripts/check.sh` before committing.
+- Agents never push to `main`, never deploy, never touch secrets.
