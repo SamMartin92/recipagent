@@ -1,0 +1,2 @@
+- plan: 2026-12-04 Claude Sonnet 5.5: pots stepper (1–5, default 2) sent to Worker for suggest/recipe/chat prompts
+- plan: 2026-12-04 Claude Sonnet 5.5: revised default to Open (no limit); stepper 1–5 then Open
