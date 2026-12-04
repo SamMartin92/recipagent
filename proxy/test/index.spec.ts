@@ -1,29 +1,53 @@
-import {
-	env,
-	createExecutionContext,
-	waitOnExecutionContext,
-	SELF,
-} from "cloudflare:test";
-import { describe, it, expect } from "vitest";
+import { env, createExecutionContext, waitOnExecutionContext } from "cloudflare:test";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 
-// For now, you'll need to do something like this to get a correctly-typed
-// `Request` to pass to `worker.fetch()`.
+// Typed Request, as the Workers runtime expects.
 const IncomingRequest = Request<unknown, IncomingRequestCfProperties>;
 
-describe("Hello World worker", () => {
-	it("responds with Hello World! (unit style)", async () => {
-		const request = new IncomingRequest("http://example.com");
-		// Create an empty context to pass to `worker.fetch()`.
-		const ctx = createExecutionContext();
-		const response = await worker.fetch(request, env, ctx);
-		// Wait for all `Promise`s passed to `ctx.waitUntil()` to settle before running test assertions
-		await waitOnExecutionContext(ctx);
-		expect(await response.text()).toMatchInlineSnapshot(`"Hello World!"`);
+async function call(request: Request): Promise<Response> {
+	const ctx = createExecutionContext();
+	const response = await worker.fetch(new IncomingRequest(request), env, ctx);
+	await waitOnExecutionContext(ctx);
+	return response;
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("proxy worker", () => {
+	it("answers OPTIONS with 204 and CORS headers", async () => {
+		const res = await call(new Request("https://example.com/suggest", { method: "OPTIONS" }));
+		expect(res.status).toBe(204);
+		expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
 	});
 
-	it("responds with Hello World! (integration style)", async () => {
-		const response = await SELF.fetch("https://example.com");
-		expect(await response.text()).toMatchInlineSnapshot(`"Hello World!"`);
+	it("rejects non-POST requests with 405 (and CORS)", async () => {
+		const res = await call(new Request("https://example.com/suggest"));
+		expect(res.status).toBe(405);
+		expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
+	});
+
+	it("returns 401 without an Authorization header", async () => {
+		const res = await call(new Request("https://example.com/suggest", { method: "POST", body: "{}" }));
+		expect(res.status).toBe(401);
+		expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
+	});
+
+	it("fails closed (401) when the server is unreachable; never calls Anthropic", async () => {
+		// Mock global fetch so no real network or LLM call happens.
+		const fetchMock = vi.fn().mockRejectedValue(new Error("server down"));
+		vi.stubGlobal("fetch", fetchMock);
+
+		const res = await call(
+			new Request("https://example.com/suggest", {
+				method: "POST",
+				headers: { Authorization: "Bearer abc" },
+				body: JSON.stringify({ ingredients: ["egg"] }),
+			}),
+		);
+
+		expect(res.status).toBe(401);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+		expect(String(fetchMock.mock.calls[0][0])).toContain("/me/check");
 	});
 });
