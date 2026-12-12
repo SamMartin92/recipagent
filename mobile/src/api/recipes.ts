@@ -1,5 +1,6 @@
 import { Recipe, Suggestion, ChatMessage } from "../types/recipe";
 import type { Profile } from "../types/profile";
+import { MOCK, MOCK_CHAT_REPLY, MOCK_RECIPE, MOCK_SUGGESTIONS } from "./mock";
 
 // App talk to Cloudfare worker here. Cloudfare calls Anthropic API to get recipes.
 const PROXY_URL = process.env.EXPO_PUBLIC_PROXY_URL!;
@@ -17,6 +18,7 @@ function profileFields(profile: Profile) {
 }
   
 export async function getSuggestions(token: string, ingredients: string[], profile: Profile): Promise<Suggestion[]> {
+  if (MOCK) return MOCK_SUGGESTIONS;
   const response = await fetch(`${PROXY_URL}/suggest`, {
     method: "POST",
     headers: headers(token),
@@ -33,6 +35,7 @@ export async function getSuggestions(token: string, ingredients: string[], profi
 }
 
 export async function getRecipe(token: string, suggestion: Suggestion, ingredients: string[], profile: Profile): Promise<Recipe> {
+  if (MOCK) return MOCK_RECIPE;
   const response = await fetch(`${PROXY_URL}/recipe`, {
     method: "POST",
     headers: headers(token),
@@ -55,6 +58,7 @@ export async function sendChat(
   profile: Profile,
   messages: ChatMessage[]
 ): Promise<string> {
+  if (MOCK) return MOCK_CHAT_REPLY;
   const response = await fetch(`${PROXY_URL}/chat`, {
     method: "POST",
     headers: headers(token),

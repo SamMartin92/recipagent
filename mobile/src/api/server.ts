@@ -2,6 +2,14 @@
 // The Worker (recipes.ts) is separate: this server only stores user data.
 import { type Profile } from "@/types/profile";
 import type { Recipe } from "@/types/recipe";
+import {
+  MOCK,
+  MOCK_FAVOURITES,
+  MOCK_INGREDIENTS,
+  MOCK_LOGIN,
+  MOCK_PROFILE,
+  MOCK_RECIPE,
+} from "./mock";
 
 const SERVER_URL = process.env.EXPO_PUBLIC_SERVER_URL!;
 
@@ -37,7 +45,8 @@ async function request<T>(path: string, token: string | null, options: RequestIn
 // ---------- Login ----------
 
 // Creates the account if the username is new. Returns a session token.
-export function login(username: string, password: string) {
+export async function login(username: string, password: string) {
+  if (MOCK) return MOCK_LOGIN;
   return request<LoginResult>("/login", null, {
     method: "POST",
     body: JSON.stringify({ username, password }),
@@ -46,11 +55,13 @@ export function login(username: string, password: string) {
 
 // ---------- Profile (per user) ----------
 
-export function fetchProfile(token: string) {
+export async function fetchProfile(token: string) {
+  if (MOCK) return MOCK_PROFILE;
   return request<Profile>("/me/profile", token);
 }
 
-export function saveProfile(token: string, profile: Profile) {
+export async function saveProfile(token: string, profile: Profile) {
+  if (MOCK) return {};
   return request("/me/profile", token, {
     method: "PUT",
     body: JSON.stringify(profile),
@@ -61,11 +72,13 @@ export function saveProfile(token: string, profile: Profile) {
 
 // Most-used first; the server does the sorting.
 export async function fetchIngredients(token: string) {
+  if (MOCK) return MOCK_INGREDIENTS;
   const data = await request<{ ingredients: Ingredient[] }>("/me/ingredients", token);
   return data.ingredients;
 }
 
-export function addIngredient(token: string, name: string) {
+export async function addIngredient(token: string, name: string) {
+  if (MOCK) return {};
   return request("/me/ingredients", token, {
     method: "POST",
     body: JSON.stringify({ name }),
@@ -73,7 +86,8 @@ export function addIngredient(token: string, name: string) {
 }
 
 // Bumps the use count of each, so they move up the list.
-export function markIngredientsUsed(token: string, names: string[]) {
+export async function markIngredientsUsed(token: string, names: string[]) {
+  if (MOCK) return {};
   return request("/me/ingredients/used", token, {
     method: "POST",
     body: JSON.stringify({ names }),
@@ -85,21 +99,25 @@ export function markIngredientsUsed(token: string, names: string[]) {
 export type FavouriteSummary = { id: number; title: string; minutes: number };
 
 export async function fetchFavourites(token: string) {
+  if (MOCK) return MOCK_FAVOURITES;
   const data = await request<{ favourites: FavouriteSummary[] }>("/me/favourites", token);
   return data.favourites;
 }
 
-export function fetchFavourite(token: string, id: number) {
+export async function fetchFavourite(token: string, id: number) {
+  if (MOCK) return { id, recipe: MOCK_RECIPE, ingredients: ["Eggs", "Spinach", "Garlic", "Feta"] };
   return request<{ id: number; recipe: Recipe; ingredients: string[] }>(`/me/favourites/${id}`, token);
 }
 
-export function addFavourite(token: string, recipe: Recipe, ingredients: string[]) {
+export async function addFavourite(token: string, recipe: Recipe, ingredients: string[]) {
+  if (MOCK) return { id: 99 };
   return request<{ id: number }>("/me/favourites", token, {
     method: "POST",
     body: JSON.stringify({ recipe, ingredients }),
   });
 }
 
-export function deleteFavourite(token: string, id: number) {
+export async function deleteFavourite(token: string, id: number) {
+  if (MOCK) return {};
   return request(`/me/favourites/${id}`, token, { method: "DELETE" });
 }
