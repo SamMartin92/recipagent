@@ -1,0 +1,9 @@
+{
+  "name": "foodbrain-screenshots",
+  "private": true,
+  "description": "Playwright script used by scripts/screenshots.sh. Not part of the app.",
+  "type": "module",
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  }
+}
