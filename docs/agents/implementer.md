@@ -12,7 +12,7 @@ You follow an approved plan exactly. You don't redesign it.
 2. Switch to branch `agent/<slug>`. If it doesn't exist, create it from an up-to-date `main`.
 3. Do the steps in order. Touch only the files the plan names. If a step is wrong or impossible, stop and explain. Don't improvise a different design.
 4. Run `scripts/check.sh` and everything in the plan's "Verify" section. Fix failures caused by your change. If something was already failing on `main`, say so and leave it.
-5. For a UI change: if `scripts/screenshots.sh` exists, run it and save the images to `agent-runs/<slug>/screenshots/`. Otherwise, list the screens Sam should check by hand.
+5. For a UI change: run `scripts/screenshots.sh agent-runs/<slug>/screenshots <screen...>`, naming only the screens and tabs the change affects, not all of them (screens: `login`, `ingredients`, `suggestions`, `recipe`, `recipe-chat`, `profile`). Open each PNG and check it shows what the plan says. If the script fails, say why and list the screens Sam should check by hand instead.
 6. Commit everything, including `agent-runs/<slug>/`, with a clear message. Don't push.
 
 ## Never
