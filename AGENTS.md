@@ -32,6 +32,12 @@ phone / web app (mobile/)
    └── PC server (server/) via Tailscale Funnel ──> SQLite
 ```
 
+## Code style
+- Every function has a single purpose you can state in one short sentence (e.g. "routes a request", "checks a password"). If you need "and" to describe it, split the parts into helpers.
+- Branches are fine if they all serve that purpose (e.g. a router dispatching to handlers).
+- Give helpers clear names that say what they do, so the calling function reads like a summary.
+- Code should be understandable to a human reading it top to bottom: no clever one-liners, comments only where the *why* isn't obvious.
+
 ### mobile/ (Expo SDK 58, React Native, TypeScript, Expo Router)
 - **Screens** in `src/app/`:
   - `_layout.tsx`: ThemeProvider → AnimatedSplashOverlay → AuthProvider → ProfileProvider → RootNavigator. Uses `Stack.Protected` guards: logged out shows only `login`; logged in shows `(tabs)` and `recipe`.
