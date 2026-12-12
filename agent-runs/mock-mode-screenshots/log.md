@@ -1,3 +1,4 @@
 - plan: 2026-12-12 claude/sonnet-5-5: mock flag in mobile/src/api + Playwright screenshots.sh, docs updated
 - plan: 2026-12-12 claude/sonnet-5-5: revised so screenshots.sh takes optional screen names
 - implement: 2026-12-12 claude/sonnet-5-5: mobile/src/api/{mock,server,recipes}.ts, scripts/screenshots.sh, scripts/screenshots/{capture.mjs,package.json,package-lock.json}, AGENTS.md, docs/agents/implementer.md; checks pass; deviations: capture.mjs adds a waitUntilStill helper and uses .last() for the recipe title (plan didn't foresee the scroll animation / stacked screens); plan.md step 1 amended (import type) at Sam's request
+- review r1: 2026-12-12 claude/sonnet-5-5: PASS, 3 findings
