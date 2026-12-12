@@ -1,0 +1,24 @@
+name: Checks
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: |
+          for dir in mobile proxy server; do
+            [ -f "$dir/package-lock.json" ] && (cd "$dir" && npm ci)
+          done
+
+      - name: Run checks
+        run: scripts/check.sh
