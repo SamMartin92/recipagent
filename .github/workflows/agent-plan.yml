@@ -1,0 +1,43 @@
+name: Agent plan
+
+on:
+  issues:
+    types: [labeled]
+
+jobs:
+  plan:
+    # Only when the label is "agent" AND you added it
+    if: github.event.label.name == 'agent' && github.event.sender.login == 'SamMartin92'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # push the plan branch
+      issues: write     # comment on the issue
+    env:
+      N: ${{ github.event.issue.number }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.AGENTS_ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Create branch
+        run: git switch -c "agent/issue-$N"
+
+      - name: Plan
+        run: scripts/agent.sh plan "GitHub issue #$N. Use the slug issue-$N."
+
+      - name: Commit and push the plan
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "agent-runs/issue-$N"
+          git commit -m "Plan for issue #$N"
+          git push -u origin "agent/issue-$N"
+
+      - name: Post the plan on the issue
+        run: gh issue comment "$N" --body-file "agent-runs/issue-$N/plan.md"
