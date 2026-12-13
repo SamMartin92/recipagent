@@ -29,7 +29,8 @@ jobs:
         run: git switch -c "agent/issue-$N"
 
       - name: Plan
-        run: scripts/agent.sh plan "GitHub issue #$N. Use the slug issue-$N."
+        run: |
+          scripts/agent.sh plan "GitHub issue #$N. Use the slug issue-$N."
 
       - name: Commit and push the plan
         run: |
