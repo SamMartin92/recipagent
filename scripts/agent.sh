@@ -20,25 +20,34 @@ case "$stage" in
   *) echo "Unknown stage: $stage"; exit 1 ;;
 esac
 
-# Model and effort per stage. The implementer's effort comes from the plan.
+# The effort the planner set for this task (low/medium/high), default medium
+plan_effort() {
+  local effort
+  effort=$(grep -m1 -i '^Implementer effort:' "agent-runs/$task/plan.md" 2>/dev/null \
+           | awk '{print tolower($NF)}' || true)
+  echo "${effort:-medium}"
+}
+
+# Model and effort per stage.
+# Plan: Opus, medium. Implement and review: Sonnet, at the effort the plan set,
+# so risky tasks automatically get a harder-thinking implementer and reviewer.
 case "$stage" in
-  plan|review) model=opus;   effort=high ;;
-  implement)   model=sonnet
-               effort=$(grep -m1 -i '^Implementer effort:' "agent-runs/$task/plan.md" 2>/dev/null \
-                        | awk '{print tolower($NF)}')
-               effort=${effort:-medium} ;;
+  plan)             model=opus;   effort=medium ;;
+  implement|review) model=sonnet; effort=$(plan_effort) ;;
 esac
+
+max_turns=40   # stops an agent stuck in a loop
 
 prompt="Read AGENTS.md, then read and follow docs/agents/$role.md.
 You are running headless: nobody can answer questions, so follow the instructions for that case.
 Task: $task"
 
-echo "▶ $stage with $tool ($model, effort $effort)"
+echo "▶ $stage with $tool ($model, effort $effort, max $max_turns turns)"
 
 case "$tool" in
   claude)
     claude -p "$prompt" \
-      --model "$model" --effort "$effort" \
+      --model "$model" --effort "$effort" --max-turns "$max_turns" \
       --permission-mode acceptEdits \
       --allowedTools "Bash(git status*)" "Bash(git diff*)" "Bash(git log*)" "Bash(git switch*)" \
                "Bash(git add*)" "Bash(git commit*)" "Bash(git branch*)" \
