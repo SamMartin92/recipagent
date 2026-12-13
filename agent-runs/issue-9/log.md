@@ -1,0 +1,1 @@
+- plan: 2026-12-13 Claude Code/claude-opus-5-5: rename the Profile "Log out (<username>)" button label to "Sign out (<username>)" in profile.tsx
