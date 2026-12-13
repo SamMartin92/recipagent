@@ -44,6 +44,7 @@ case "$tool" in
                "Bash(git add*)" "Bash(git commit*)" "Bash(git branch*)" \
                "Bash(gh issue view *)" \
                "Bash(scripts/check.sh*)" "Bash(./scripts/check.sh*)" "Bash(bash scripts/check.sh*)" \
+               "Bash(scripts/screenshots.sh*)" "Bash(./scripts/screenshots.sh*)" "Bash(bash scripts/screenshots.sh*)" \
                "Bash(npx tsc *)" "Bash(npx expo lint*)" "Bash(npm test*)" ;;
   codex)
     # Codex has its own model names. Check `codex exec --help` before first use.
