@@ -40,11 +40,11 @@ case "$tool" in
     claude -p "$prompt" \
       --model "$model" --effort "$effort" \
       --permission-mode acceptEdits \
-      --allowedTools --allowedTools "Bash(git status*)" "Bash(git diff*)" "Bash(git log*)" "Bash(git switch*)" \
+      --allowedTools "Bash(git status*)" "Bash(git diff*)" "Bash(git log*)" "Bash(git switch*)" \
                "Bash(git add*)" "Bash(git commit*)" "Bash(git branch*)" \
                "Bash(gh issue view *)" \
                "Bash(scripts/check.sh*)" "Bash(./scripts/check.sh*)" "Bash(bash scripts/check.sh*)" \
-               "Bash(npx tsc *)" "Bash(npx expo lint*)" "Bash(npm test*)"
+               "Bash(npx tsc *)" "Bash(npx expo lint*)" "Bash(npm test*)" ;;
   codex)
     # Codex has its own model names. Check `codex exec --help` before first use.
     codex exec --full-auto -c model_reasoning_effort="$effort" "$prompt" ;;
