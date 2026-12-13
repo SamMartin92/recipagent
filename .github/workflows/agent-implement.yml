@@ -1,0 +1,73 @@
+name: Agent implement
+
+on:
+  issue_comment:
+    types: [created]
+
+jobs:
+  implement:
+    # Only "/go" comments from you, on issues (not PRs)
+    if: >
+      !github.event.issue.pull_request &&
+      github.event.comment.user.login == 'SamMartin92' &&
+      startsWith(github.event.comment.body, '/go')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write        # push commits
+      issues: write          # comment on the issue
+      pull-requests: write   # open the PR
+      actions: write         # start checks.yml
+    env:
+      N: ${{ github.event.issue.number }}
+      SLUG: issue-${{ github.event.issue.number }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.AGENTS_ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: agent/issue-${{ github.event.issue.number }}
+          fetch-depth: 0       # full history, so the reviewer can diff against main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Say it started
+        run: gh issue comment "$N" --body "Building… follow along in the Actions tab."
+
+      - name: Set up
+        run: |
+          git fetch origin main:main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          npm install -g @anthropic-ai/claude-code
+          for dir in mobile proxy server; do
+            [ -f "$dir/package-lock.json" ] && (cd "$dir" && npm ci)
+          done
+
+      - name: Implement
+        run: scripts/agent.sh implement "$SLUG"
+
+      - name: Review (and one fix round if it fails)
+        run: |
+          scripts/agent.sh review "$SLUG"
+          if grep -q '^Verdict: FAIL' "agent-runs/$SLUG/review.md"; then
+            scripts/agent.sh implement "$SLUG"
+            scripts/agent.sh review "$SLUG"
+          fi
+
+      - name: Push and open the PR
+        run: |
+          git push origin "agent/$SLUG"
+          title=$(gh issue view "$N" --json title -q .title)
+          {
+            echo "Closes #$N"
+            echo
+            cat "agent-runs/$SLUG/review.md"
+            echo
+            echo "Plan, log and screenshots: \`agent-runs/$SLUG/\`"
+          } > /tmp/pr-body.md
+          gh pr create --base main --head "agent/$SLUG" --title "$title" --body-file /tmp/pr-body.md
+
+      - name: Run checks on the PR
+        run: gh workflow run checks.yml --ref "agent/$SLUG"
