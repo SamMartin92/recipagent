@@ -22,7 +22,7 @@ Building this app is also a learning exercise so explain changes step by step an
   - diets (multi-select: Vegetarian, Vegan, Pescatarian, Gluten-free)
   - free-text likes/dislikes (max 500 chars)
   - favourites list
-  - log out
+  - sign out
 - Possible later options: amount of chopping, number of pots/pans.
 
 ## Architecture

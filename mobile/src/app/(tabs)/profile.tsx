@@ -121,7 +121,7 @@ export default function ProfileScreen() {
         <Text style={{ fontSize: 12, color: "#666666", marginTop: 4 }}>{profile.notes.length}/500</Text>
 
         <Pressable style={styles.signOutButton} onPress={signOut}>
-          <Text style={styles.signOutButtonText}>Log out ({username})</Text>
+          <Text style={styles.signOutButtonText}>Sign out ({username})</Text>
         </Pressable>
 
         <Text style={styles.heading}>Favourites</Text>
