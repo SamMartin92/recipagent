@@ -121,7 +121,7 @@ export default function ProfileScreen() {
         <Text style={{ fontSize: 12, color: "#666666", marginTop: 4 }}>{profile.notes.length}/500</Text>
 
         <Pressable style={styles.signOutButton} onPress={signOut}>
-          <Text style={styles.signOutButtonText}>Log out ({username})</Text>
+          <Text style={styles.signOutButtonText}>Sign out ({username})</Text>
         </Pressable>
 
         <Text style={styles.heading}>Favourites</Text>
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   },
   addButton: { justifyContent: "center", paddingHorizontal: 16, borderRadius: 10, backgroundColor: "#1a1a1a" },
   addButtonText: { color: "#ffffff", fontWeight: "600" },
-  signOutButton: { alignSelf: "flex-start", marginTop: 24, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 10, backgroundColor: "#b00020" },
+  signOutButton: { alignSelf: "flex-start", marginTop: 24, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 10, backgroundColor: "#c2185b" },
   signOutButtonText: { color: "#ffffff", fontWeight: "600" },
   notes: { minHeight: 120, marginTop: 8 },
   favourite: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#eeeeee" },
