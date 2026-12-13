@@ -50,7 +50,8 @@ jobs:
           fi
 
       - name: Plan
-        run: scripts/agent.sh plan "GitHub issue #$N. Use the slug $SLUG. If agent-runs/$SLUG/plan.md exists, revise it using Sam's latest comments on the issue."
+        run: |
+          scripts/agent.sh plan "GitHub issue #$N. Use the slug $SLUG. If agent-runs/$SLUG/plan.md exists, revise it using Sam's latest comments on the issue."
 
       - name: Commit and push the plan
         run: |
