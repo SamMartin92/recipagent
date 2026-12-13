@@ -1,1 +1,2 @@
 - plan: 2026-12-13 Claude Code/claude-opus-5-5: rename the Profile "Log out (<username>)" button label to "Sign out (<username>)" in profile.tsx
+- plan: 2026-12-13 Claude Code/claude-opus-5-5: revised after Sam's comment "make the button pink": added step to change the Sign out button background from red #b00020 to pink #c2185b
