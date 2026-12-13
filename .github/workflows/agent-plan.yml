@@ -3,42 +3,60 @@ name: Agent plan
 on:
   issues:
     types: [labeled]
+  issue_comment:
+    types: [created]
 
 jobs:
   plan:
-    # Only when the label is "agent" AND you added it
-    if: github.event.label.name == 'agent' && github.event.sender.login == 'SamMartin92'
+    # Either: you add the "agent" label, or you comment "/plan …" on an issue
+    if: >
+      (github.event_name == 'issues' &&
+       github.event.label.name == 'agent' &&
+       github.event.sender.login == 'SamMartin92') ||
+      (github.event_name == 'issue_comment' &&
+       !github.event.issue.pull_request &&
+       github.event.comment.user.login == 'SamMartin92' &&
+       startsWith(github.event.comment.body, '/plan'))
     runs-on: ubuntu-latest
     permissions:
-      contents: write   # push the plan branch
-      issues: write     # comment on the issue
+      contents: write
+      issues: write
     env:
       N: ${{ github.event.issue.number }}
+      SLUG: issue-${{ github.event.issue.number }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ANTHROPIC_API_KEY: ${{ secrets.AGENTS_ANTHROPIC_API_KEY }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
 
-      - name: Install Claude Code
-        run: npm install -g @anthropic-ai/claude-code
-
-      - name: Create branch
-        run: git switch -c "agent/issue-$N"
-
-      - name: Plan
-        run: |
-          scripts/agent.sh plan "GitHub issue #$N. Use the slug issue-$N."
-
-      - name: Commit and push the plan
+      - name: Set up
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "agent-runs/issue-$N"
-          git commit -m "Plan for issue #$N"
-          git push -u origin "agent/issue-$N"
+          npm install -g @anthropic-ai/claude-code
+
+      - name: Use the existing plan branch, or create it
+        run: |
+          if git ls-remote --exit-code --heads origin "agent/$SLUG" >/dev/null; then
+            git switch "agent/$SLUG"
+            git merge --no-edit origin/main
+          else
+            git switch -c "agent/$SLUG"
+          fi
+
+      - name: Plan
+        run: scripts/agent.sh plan "GitHub issue #$N. Use the slug $SLUG. If agent-runs/$SLUG/plan.md exists, revise it using Sam's latest comments on the issue."
+
+      - name: Commit and push the plan
+        run: |
+          git add "agent-runs/$SLUG"
+          git diff --cached --quiet || git commit -m "Plan for issue #$N"
+          git push -u origin "agent/$SLUG"
 
       - name: Post the plan on the issue
-        run: gh issue comment "$N" --body-file "agent-runs/issue-$N/plan.md"
+        run: gh issue comment "$N" --body-file "agent-runs/$SLUG/plan.md"

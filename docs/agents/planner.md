@@ -19,6 +19,7 @@ You investigate a request and write a plan that a cheaper implementer agent can 
    - low: copy or UI tweaks in 1–2 files
    - medium: several files, state, the API or the database
    - high: auth, passwords, sessions, CORS or the LLM prompts
+5. - If `agent-runs/<slug>/plan.md` already exists, revise it: apply Sam's latest comments on the issue, keep what still holds, and add a log line saying what changed.
 
 ## Output
 Choose a short kebab-case slug (e.g. `clear-all-ingredients`). Write `agent-runs/<slug>/plan.md`:
