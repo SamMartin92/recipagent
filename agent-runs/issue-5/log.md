@@ -1,0 +1,1 @@
+- plan: 2026-12-13 claude/opus-5-5: relabel Profile "Log out (user)" button to "Sign out (user)" in profile.tsx; AGENTS.md wording updated
