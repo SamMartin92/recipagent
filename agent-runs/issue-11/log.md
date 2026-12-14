@@ -1,0 +1,1 @@
+- plan: 2026-12-14 Claude Code/claude-opus-5-5: Pots/pans counter (1–5, default 3) on Ingredients screen, sent as strict max to /suggest and /recipe
