@@ -8,10 +8,10 @@ on:
 
 jobs:
   plan:
-    # Either: you add the "agent" label, or you comment "/plan …" on an issue
+    # Either: you add "agent" or "agent-quick", or you comment "/plan …" on an issue
     if: >
       (github.event_name == 'issues' &&
-       github.event.label.name == 'agent' &&
+       (github.event.label.name == 'agent' || github.event.label.name == 'agent-quick') &&
        github.event.sender.login == 'SamMartin92') ||
       (github.event_name == 'issue_comment' &&
        !github.event.issue.pull_request &&
@@ -21,9 +21,11 @@ jobs:
     permissions:
       contents: write
       issues: write
+      actions: write          # start agent-implement for quick issues
     env:
       N: ${{ github.event.issue.number }}
       SLUG: issue-${{ github.event.issue.number }}
+      QUICK: ${{ github.event.label.name == 'agent-quick' }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
     steps:
@@ -60,4 +62,14 @@ jobs:
           git push -u origin "agent/$SLUG"
 
       - name: Post the plan on the issue
-        run: gh issue comment "$N" --body-file "agent-runs/$SLUG/plan.md"
+        run: |
+          gh issue comment "$N" --body-file "agent-runs/$SLUG/plan.md"
+
+      - name: Quick mode - go straight to implement
+        if: env.QUICK == 'true'
+        run: |
+          if grep -A3 '^## Questions' "agent-runs/$SLUG/plan.md" | grep -qi 'none'; then
+            gh workflow run agent-implement.yml -f issue="$N"
+          else
+            gh issue comment "$N" --body "The plan has questions, so quick mode is paused. Answer them, then comment /go."
+          fi
