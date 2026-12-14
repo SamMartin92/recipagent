@@ -1,0 +1,2 @@
+- plan: 2026-12-14 Claude Code/claude-opus-5-5: Recipe back label from route params ("Profile" if favouriteId, else "Home") via options function in root _layout.tsx
+- implement: 2026-12-14 Claude Code/claude-sonnet-5-5: mobile/src/app/_layout.tsx (recipeBackTitle helper + options as function of { route }, a React Navigation feature exposed via expo-router Stack.Screen), checks pass, no deviations. Web header shows only an arrow (no label) so label is visible on iOS only.
