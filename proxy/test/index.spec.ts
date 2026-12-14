@@ -50,4 +50,25 @@ describe("proxy worker", () => {
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 		expect(String(fetchMock.mock.calls[0][0])).toContain("/me/check");
 	});
+
+	it("tells the model the pots/pans limit on /suggest", async () => {
+		const suggestions = [1, 2, 3].map((n) => ({ title: `Dish ${n}`, description: "Tasty.", minutes: 10 }));
+		const fetchMock = vi
+			.fn()
+			.mockResolvedValueOnce(new Response("ok", { status: 200 })) // /me/check
+			.mockResolvedValueOnce(Response.json({ content: [{ type: "tool_use", input: { suggestions } }] })); // Anthropic
+		vi.stubGlobal("fetch", fetchMock);
+
+		const res = await call(
+			new Request("https://example.com/suggest", {
+				method: "POST",
+				headers: { Authorization: "Bearer abc" },
+				body: JSON.stringify({ ingredients: ["egg"], maxPots: 2 }),
+			}),
+		);
+
+		expect(res.status).toBe(200);
+		expect(String(fetchMock.mock.calls[1][0])).toContain("anthropic.com");
+		expect(String(fetchMock.mock.calls[1][1].body)).toContain("at most 2 pots");
+	});
 });

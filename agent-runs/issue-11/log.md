@@ -1,1 +1,2 @@
 - plan: 2026-12-14 Claude Code/claude-opus-5-5: Pots/pans counter (1–5, default 3) on Ingredients screen, sent as strict max to /suggest and /recipe
+- implement: 2026-12-14 Claude Code/claude-sonnet-5-5: mobile/src/app/(tabs)/index.tsx, mobile/src/api/recipes.ts, mobile/src/app/recipe.tsx, proxy/src/index.ts, proxy/test/index.spec.ts; checks: proxy typecheck/test, server typecheck, lint, web build pass; mobile typecheck fails on 2 CSS-module declaration errors in files not touched (animated-icon.web.tsx, theme.ts); no deviations

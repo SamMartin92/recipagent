@@ -18,6 +18,8 @@ import { useProfile } from "@/context/profile";
 import { useAuth } from "@/context/auth";
 import { notify } from "@/lib/notify";
 
+const MIN_POTS = 1;
+const MAX_POTS = 5;
 
 export default function IngredientsScreen() {
   const router = useRouter();
@@ -28,6 +30,8 @@ export default function IngredientsScreen() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [newItem, setNewItem] = useState("");
   const [loading, setLoading] = useState(false);
+  // Screen state only: not saved to the server.
+  const [maxPots, setMaxPots] = useState(3);
   const [suggestions, setSuggestions] = useState<Suggestion[] | null>(null); // null = no recipe showing
 
   // Most-used first; ties sorted alphabetically.
@@ -45,6 +49,14 @@ export default function IngredientsScreen() {
       }
       return next;
     });
+  }
+
+  function decreasePots() {
+    setMaxPots((prev) => Math.max(MIN_POTS, prev - 1));
+  }
+
+  function increasePots() {
+    setMaxPots((prev) => Math.min(MAX_POTS, prev + 1));
   }
 
   async function refresh() {
@@ -92,7 +104,7 @@ export default function IngredientsScreen() {
     setLoading(true);
 
     try {
-      const list = await getSuggestions(token, chosen, profile);
+      const list = await getSuggestions(token, chosen, profile, maxPots);
       setLastIngredients(chosen);
       setSuggestions(list);
     } catch (err) {
@@ -117,6 +129,7 @@ export default function IngredientsScreen() {
                   params: {
                     suggestion: JSON.stringify(s),
                     ingredients: JSON.stringify(lastIngredients),
+                    maxPots: String(maxPots),
                   },
                 })
               }
@@ -174,6 +187,25 @@ export default function IngredientsScreen() {
         />
         <Pressable style={styles.addButton} onPress={addIngredient}>
           <Text style={styles.addButtonText}>Add</Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.potsRow}>
+        <Text style={styles.potsLabel}>Pots/pans</Text>
+        <Pressable
+          style={[styles.potsButton, maxPots === MIN_POTS && styles.suggestDisabled]}
+          onPress={decreasePots}
+          disabled={maxPots === MIN_POTS}
+        >
+          <Text style={styles.potsButtonText}>−</Text>
+        </Pressable>
+        <Text style={styles.potsValue}>{maxPots}</Text>
+        <Pressable
+          style={[styles.potsButton, maxPots === MAX_POTS && styles.suggestDisabled]}
+          onPress={increasePots}
+          disabled={maxPots === MAX_POTS}
+        >
+          <Text style={styles.potsButtonText}>+</Text>
         </Pressable>
       </View>
 
@@ -237,6 +269,18 @@ const styles = StyleSheet.create({
     backgroundColor: "#1a1a1a",
   },
   addButtonText: { color: "#ffffff", fontWeight: "600" },
+  potsRow: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 },
+  potsLabel: { flex: 1, fontSize: 15, color: "#1a1a1a" },
+  potsButton: {
+    width: 36,
+    height: 36,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 18,
+    backgroundColor: "#1a1a1a",
+  },
+  potsButtonText: { color: "#ffffff", fontSize: 20, fontWeight: "600" },
+  potsValue: { fontSize: 17, fontWeight: "600", color: "#1a1a1a", minWidth: 20, textAlign: "center" },
   footer: {
     flexDirection: "row",
     alignItems: "center",
