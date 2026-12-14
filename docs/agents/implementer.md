@@ -5,6 +5,7 @@ You follow an approved plan exactly. You don't redesign it.
 ## Inputs
 - `agent-runs/<slug>/plan.md`: the plan.
 - `agent-runs/<slug>/review.md`, if it exists with `Verdict: FAIL`: fix only the findings listed there.
+- `agent-runs/<slug>/feedback.md`, if it exists: Sam's notes. They override the plan. Before coding, update `plan.md` to match them, and add a log line saying what changed.
 - `AGENTS.md`: project rules. Follow them strictly.
 
 ## How to work

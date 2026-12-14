@@ -3,50 +3,72 @@ name: Agent implement
 on:
   issue_comment:
     types: [created]
+  workflow_dispatch:          # started by agent-plan for "agent-quick" issues
+    inputs:
+      issue:
+        description: "Issue number"
+        required: true
 
 jobs:
   implement:
-    # Only "/go" comments from you, on issues (not PRs)
+    # Either: started by the plan workflow, or your "/go" comment on an issue
     if: >
-      !github.event.issue.pull_request &&
-      github.event.comment.user.login == 'SamMartin92' &&
-      startsWith(github.event.comment.body, '/go')
+      github.event_name == 'workflow_dispatch' ||
+      (!github.event.issue.pull_request &&
+       github.event.comment.user.login == 'SamMartin92' &&
+       startsWith(github.event.comment.body, '/go'))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
-      contents: write        # push commits
-      issues: write          # comment on the issue
-      pull-requests: write   # open the PR
-      actions: write         # start checks.yml
+      contents: write
+      issues: write
+      pull-requests: write
+      actions: write
     env:
-      N: ${{ github.event.issue.number }}
-      SLUG: issue-${{ github.event.issue.number }}
+      N: ${{ github.event.issue.number || inputs.issue }}
+      SLUG: issue-${{ github.event.issue.number || inputs.issue }}
+      COMMENT: ${{ github.event.comment.body }}   # empty when started by the plan workflow
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: agent/issue-${{ github.event.issue.number }}
-          fetch-depth: 0       # full history, so the reviewer can diff against main
+          ref: agent/${{ env.SLUG }}
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: 22
 
       - name: Say it started
-        run: gh issue comment "$N" --body "Building… follow along in the Actions tab."
+        run: |
+          gh issue comment "$N" --body "Implementing… follow along in the Actions tab."
 
       - name: Set up
         run: |
           git fetch origin main:main
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git merge --no-edit main
           npm install -g @anthropic-ai/claude-code
           for dir in mobile proxy server; do
-            [ -f "$dir/package-lock.json" ] && (cd "$dir" && npm ci)
+            if [ -f "$dir/package-lock.json" ]; then (cd "$dir" && npm ci); fi
           done
 
+      - name: Save notes from the /go comment
+        run: |
+          notes=$(printf '%s' "$COMMENT" | sed '1s#^/go[[:space:]]*##')
+          if [ -n "$(printf '%s' "$notes" | tr -d '[:space:]')" ]; then
+            {
+              echo "## /go notes ($(date -u +%Y-%m-%d))"
+              printf '%s\n\n' "$notes"
+            } >> "agent-runs/$SLUG/feedback.md"
+            git add "agent-runs/$SLUG/feedback.md"
+            git commit -m "Notes from Sam for issue #$N"
+          fi
+
       - name: Implement
-        run: scripts/agent.sh implement "$SLUG"
+        run: |
+          scripts/agent.sh implement "$SLUG"
 
       - name: Review (and one fix round if it fails)
         run: |
@@ -65,9 +87,22 @@ jobs:
             echo
             cat "agent-runs/$SLUG/review.md"
             echo
-            echo "Plan, log and screenshots: \`agent-runs/$SLUG/\`"
+            shots="agent-runs/$SLUG/screenshots"
+            if ls "$shots"/*.png >/dev/null 2>&1; then
+              echo "## Screenshots"
+              for f in "$shots"/*.png; do
+                name=$(basename "$f" .png)
+                echo "**$name**"
+                echo "<img src=\"https://github.com/${{ github.repository }}/blob/agent/$SLUG/$f?raw=true\" width=\"300\">"
+              done
+            else
+              echo "_No screenshots._"
+            fi
+            echo
+            echo "Plan, log and review: \`agent-runs/$SLUG/\`"
           } > /tmp/pr-body.md
           gh pr create --base main --head "agent/$SLUG" --title "$title" --body-file /tmp/pr-body.md
 
       - name: Run checks on the PR
-        run: gh workflow run checks.yml --ref "agent/$SLUG"
+        run: |
+          gh workflow run checks.yml --ref "agent/$SLUG"
