@@ -1,0 +1,1 @@
+- plan: 2026-12-14 Claude Code/claude-opus-5-5: Recipe back label from route params ("Profile" if favouriteId, else "Home") via options function in root _layout.tsx
