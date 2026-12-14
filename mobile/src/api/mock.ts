@@ -36,16 +36,19 @@ export const MOCK_SUGGESTIONS: Suggestion[] = [
     title: "Spinach and Feta Omelette",
     description: "Fluffy eggs folded around wilted spinach, garlic and crumbled feta.",
     minutes: 15,
+    uses: ["Eggs", "Spinach", "Garlic", "Feta", "Oil", "Salt", "Pepper"],
   },
   {
     title: "Tomato Egg Fried Rice",
     description: "Day-old rice stir-fried with soft scrambled eggs and sweet tomatoes.",
     minutes: 20,
+    uses: ["Rice", "Eggs", "Tomatoes", "Onion", "Oil", "Salt", "Pepper"],
   },
   {
     title: "Chickpea Shakshuka",
     description: "Eggs poached in a spiced tomato and chickpea sauce.",
     minutes: 30,
+    uses: ["Eggs", "Tomatoes", "Chickpeas", "Onion", "Garlic", "Oil", "Salt", "Pepper"],
   },
 ];
 

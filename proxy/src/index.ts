@@ -108,10 +108,6 @@ const SUGGEST_TOOL = {
   name: "give_suggestions",
   description: "Return exactly 3 meal suggestions.",
   input_schema: {
-    uses: {
-      type: "array", items: { type: "string" },
-      description: "Every ingredient this meal needs, each one from the list or the basics."
-    },
     type: "object",
     properties: {
       suggestions: {
@@ -124,6 +120,10 @@ const SUGGEST_TOOL = {
             title: { type: "string" },
             description: { type: "string", description: "One short sentence." },
             minutes: { type: "integer", description: "Total time in minutes." },
+            uses: {
+              type: "array", items: { type: "string" },
+              description: "Every ingredient this meal needs, each one from the list or the basics."
+            },
           },
           required: ["title", "description", "minutes"],
         },

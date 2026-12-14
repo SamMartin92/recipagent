@@ -3,6 +3,7 @@ export type Suggestion = {
   title: string;
   description: string;
   minutes: number;
+  uses?: string[]; // ingredients the meal needs; optional because the Worker doesn't require it
 };
 
 export type Recipe = {
