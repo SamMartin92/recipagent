@@ -31,6 +31,15 @@ async function waitUntilStill(locator) {
   );
 }
 
+// Reads VIEWPORT (like "375x667") and returns Playwright context options,
+// or nothing when it isn't set.
+function viewportOverride() {
+  const value = process.env.VIEWPORT;
+  if (!value) return {};
+  const [width, height] = value.split("x").map(Number);
+  return { viewport: { width, height } };
+}
+
 // ---------- Screens ----------
 // Each screen has a name and a "reach" step that moves the page on from the
 // previous screen. They run in this order, so they must stay in this order.
@@ -52,13 +61,13 @@ const SCREENS = [
       for (const name of ["Eggs", "Spinach", "Feta"]) {
         await page.getByText(name, { exact: false }).first().click();
       }
-      await page.getByText("Suggest a recipe (3)").waitFor();
+      await page.getByText("Think for me").waitFor();
     },
   },
   {
     name: "suggestions",
     reach: async (page) => {
-      await page.getByText("Suggest a recipe (3)").click();
+      await page.getByText("Think for me").click();
       await page.getByText("Tomato Egg Fried Rice").waitFor();
     },
   },
@@ -175,7 +184,8 @@ async function main() {
   const browser = await chromium.launch();
   try {
     // A new context starts with empty localStorage, so the login screen comes first.
-    const context = await browser.newContext({ ...devices["iPhone 15"] });
+    // VIEWPORT=375x667 overrides the device size, to check small phones (iPhone SE).
+    const context = await browser.newContext({ ...devices["iPhone 15"], ...viewportOverride() });
     const page = await context.newPage();
     await page.goto(baseUrl);
     await walkScreens(page, baseUrl, wanted, outDir);
