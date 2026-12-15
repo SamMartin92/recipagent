@@ -1,0 +1,1 @@
+- plan: 2026-12-15 Claude Code/claude-opus-5-5: plan home screen re-layout to match wireframe (single scroll, To Use chips, pots 'Any', theme colours); 4 non-blocking questions
