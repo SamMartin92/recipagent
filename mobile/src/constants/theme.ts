@@ -61,5 +61,17 @@ export const Spacing = {
   six: 64,
 } as const;
 
+// Colours for the ingredients (home) screen.
+export const Home = {
+  green: '#1F6B45',
+  border: '#9E9E9E',
+  text: '#000000',
+  background: '#ffffff',
+  trackOff: '#D9D9D9',
+} as const;
+
+// Same left/right margin for every section on the home screen.
+export const PageMargin = Spacing.four;
+
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;

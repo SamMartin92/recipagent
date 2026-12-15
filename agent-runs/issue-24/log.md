@@ -1,1 +1,3 @@
 - plan: 2026-12-15 Claude Code/claude-opus-5-5: plan home screen re-layout to match wireframe (single scroll, To Use chips, pots 'Any', theme colours); 4 non-blocking questions
+- implement: 2026-12-15 plan.md updated from feedback.md: keep tab bar, Most used top 12, placeholder "select your ingredients", defaults Any
+- implement: 2026-12-15 Claude Code/claude-sonnet-5-5: theme.ts, (tabs)/index.tsx, scripts/screenshots/capture.mjs, plan.md; checks pass; deviations: screenshots taken at default iPhone 15 viewport (VIEWPORT=... env prefix was not permitted), 10+ selected test not run. Remaining: "Level of chopping" label wraps onto 2 lines; Oven row is below the screenshot fold (page scrolls) so the switch thumb colour (activeThumbColor added) is unchecked.

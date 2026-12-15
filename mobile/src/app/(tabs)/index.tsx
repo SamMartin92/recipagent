@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -19,11 +20,17 @@ import { Suggestion } from "@/types/recipe";
 import { useProfile } from "@/context/profile";
 import { useAuth } from "@/context/auth";
 import { notify } from "@/lib/notify";
+import { Home, PageMargin } from "@/constants/theme";
 
 const MIN_POTS = 1;
 const MAX_POTS = 5;
+// "Any" is one step above the real maximum. The Worker's potsLine() ignores
+// anything above 5, so sending 6 means "no limit" and the proxy needs no change.
+const ANY_POTS = MAX_POTS + 1;
 // Word shown for each chopping level; index = level - 1.
 const CHOPPING_LABELS = ["Minimal", "Light", "Some", "Any"];
+// How many ingredients the "Most used" section shows.
+const MOST_USED_COUNT = 12;
 
 export default function IngredientsScreen() {
   const router = useRouter();
@@ -35,7 +42,7 @@ export default function IngredientsScreen() {
   const [newItem, setNewItem] = useState("");
   const [loading, setLoading] = useState(false);
   // Screen state only: not saved to the server.
-  const [maxPots, setMaxPots] = useState(3);
+  const [maxPots, setMaxPots] = useState(ANY_POTS);
   const [oven, setOven] = useState(true);
   const [chopping, setChopping] = useState(4); // 4 = no limit
   const [suggestions, setSuggestions] = useState<Suggestion[] | null>(null); // null = no recipe showing
@@ -44,6 +51,7 @@ export default function IngredientsScreen() {
   const sorted = [...ingredients].sort(
     (a, b) => b.useCount - a.useCount || a.name.localeCompare(b.name)
   );
+  const mostUsed = sorted.slice(0, MOST_USED_COUNT);
 
   function toggle(name: string) {
     setSelected((prev) => {
@@ -57,12 +65,24 @@ export default function IngredientsScreen() {
     });
   }
 
+  function remove(name: string) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      next.delete(name);
+      return next;
+    });
+  }
+
+  function openProfile() {
+    router.navigate("/profile");
+  }
+
   function decreasePots() {
     setMaxPots((prev) => Math.max(MIN_POTS, prev - 1));
   }
 
   function increasePots() {
-    setMaxPots((prev) => Math.min(MAX_POTS, prev + 1));
+    setMaxPots((prev) => Math.min(ANY_POTS, prev + 1));
   }
 
   async function refresh() {
@@ -122,7 +142,7 @@ export default function IngredientsScreen() {
 
   if (suggestions !== null) {
     return (
-      <SafeAreaView style={styles.screen} edges={["top"]}>
+      <SafeAreaView style={[styles.screen, styles.suggestionsScreen]} edges={["top"]}>
         <Text style={styles.title}>Suggestions</Text>
         <ScrollView contentContainerStyle={styles.cardList}>
           {suggestions.map((s, index) => (
@@ -159,160 +179,196 @@ export default function IngredientsScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={["top"]}>
-      <Text style={styles.title}>foodbrɐin.</Text>
-      <Text style={styles.subtitle}>Tap what you have</Text>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <View style={styles.header}>
+          <Text style={styles.wordmark}>foodbrɐin.</Text>
+          <Pressable style={styles.profilePill} onPress={openProfile} hitSlop={8}>
+            <Text style={styles.profilePillText}>Profile</Text>
+          </Pressable>
+        </View>
 
-      <ScrollView
-        contentContainerStyle={styles.grid}
-        keyboardShouldPersistTaps="handled"
-      >
-        {sorted.map((item) => {
-          const isSelected = selected.has(item.name);
-          return (
-            <Pressable
-              key={item.name}
-              onPress={() => toggle(item.name)}
-              style={[styles.chip, isSelected && styles.chipSelected]}
-            >
-              <Text style={[styles.chipText, isSelected && styles.chipTextSelected]}>
-                {item.name}
-                {item.useCount > 0 && ` (${item.useCount})`}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+        <Text style={styles.heading}>Most used</Text>
+        <View style={styles.chipRow}>
+          {mostUsed.map((item) => {
+            const isSelected = selected.has(item.name);
+            return (
+              <Pressable
+                key={item.name}
+                onPress={() => toggle(item.name)}
+                style={[styles.chip, isSelected && styles.chipSelected]}
+              >
+                <Text style={[styles.chipText, isSelected && styles.chipTextSelected]}>
+                  {item.name}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
 
-      <View style={styles.addRow}>
         <TextInput
           style={styles.input}
-          placeholder="Add an ingredient"
-          placeholderTextColor="#8a8a8a"
+          placeholder="select your ingredients"
+          placeholderTextColor={Home.border}
           value={newItem}
           onChangeText={setNewItem}
           onSubmitEditing={addIngredient}
           returnKeyType="done"
         />
-        <Pressable style={styles.addButton} onPress={addIngredient}>
-          <Text style={styles.addButtonText}>Add</Text>
-        </Pressable>
-      </View>
 
-      <View style={styles.potsRow}>
-        <Text style={styles.potsLabel}>Pots/pans</Text>
+        <Text style={styles.heading}>To Use</Text>
+        <View style={styles.chipRow}>
+          {[...selected].map((name) => (
+            <Pressable
+              key={name}
+              onPress={() => remove(name)}
+              accessibilityLabel={`Remove ${name}`}
+              style={[styles.chip, styles.chipSelected]}
+            >
+              <Text style={[styles.chipText, styles.chipTextSelected]}>{name} ×</Text>
+            </Pressable>
+          ))}
+        </View>
+
         <Pressable
-          style={[styles.potsButton, maxPots === MIN_POTS && styles.suggestDisabled]}
-          onPress={decreasePots}
-          disabled={maxPots === MIN_POTS}
-        >
-          <Text style={styles.potsButtonText}>−</Text>
-        </Pressable>
-        <Text style={styles.potsValue}>{maxPots}</Text>
-        <Pressable
-          style={[styles.potsButton, maxPots === MAX_POTS && styles.suggestDisabled]}
-          onPress={increasePots}
-          disabled={maxPots === MAX_POTS}
-        >
-          <Text style={styles.potsButtonText}>+</Text>
-        </Pressable>
-      </View>
-
-      <View style={styles.potsRow}>
-        <Text style={styles.potsLabel}>Oven</Text>
-        <Switch value={oven} onValueChange={setOven} trackColor={{ true: GREEN }} />
-      </View>
-
-      <View style={styles.potsRow}>
-        <Text style={[styles.potsLabel, styles.choppingLabel]}>Level of chopping</Text>
-        <Slider
-          style={styles.choppingSlider}
-          minimumValue={1}
-          maximumValue={4}
-          step={1}
-          value={chopping}
-          onValueChange={setChopping}
-          minimumTrackTintColor={GREEN}
-          thumbTintColor={GREEN}
-        />
-        <Text style={styles.choppingValue}>{CHOPPING_LABELS[chopping - 1]}</Text>
-      </View>
-
-      <View style={styles.footer}>
-        {selected.size > 0 && (
-          <Pressable onPress={() => setSelected(new Set())}>
-            <Text style={styles.clearText}>Clear</Text>
-          </Pressable>
-        )}
-        <Pressable
-          style={[styles.suggestButton, (selected.size === 0 || loading) && styles.suggestDisabled]}
+          style={[styles.thinkButton, (selected.size === 0 || loading) && styles.dimmed]}
           onPress={suggestRecipe}
           disabled={loading}
         >
           {loading ? (
             <ActivityIndicator color="#ffffff" />
           ) : (
-            <Text style={styles.suggestText}>
-              Suggest a recipe{selected.size > 0 ? ` (${selected.size})` : ""}
-            </Text>
+            <Text style={styles.thinkText}>Think for me</Text>
           )}
         </Pressable>
-      </View>
+
+        <View style={styles.filterRow}>
+          <Text style={styles.filterLabel}>Level of chopping</Text>
+          <Slider
+            style={styles.choppingSlider}
+            minimumValue={1}
+            maximumValue={4}
+            step={1}
+            value={chopping}
+            onValueChange={setChopping}
+            minimumTrackTintColor={Home.green}
+            maximumTrackTintColor={Home.trackOff}
+            thumbTintColor={Home.green}
+          />
+          <Text style={styles.choppingValue}>{CHOPPING_LABELS[chopping - 1]}</Text>
+        </View>
+
+        <View style={styles.filterRow}>
+          <Text style={styles.filterLabel}>Pots/pans Max</Text>
+          <Pressable
+            style={[styles.potsButton, maxPots === MIN_POTS && styles.dimmed]}
+            onPress={decreasePots}
+            disabled={maxPots === MIN_POTS}
+            hitSlop={6}
+          >
+            <Text style={styles.potsButtonText}>−</Text>
+          </Pressable>
+          <Text style={styles.potsValue}>{maxPots === ANY_POTS ? "Any" : maxPots}</Text>
+          <Pressable
+            style={[styles.potsButton, maxPots === ANY_POTS && styles.dimmed]}
+            onPress={increasePots}
+            disabled={maxPots === ANY_POTS}
+            hitSlop={6}
+          >
+            <Text style={styles.potsButtonText}>+</Text>
+          </Pressable>
+        </View>
+
+        <View style={styles.filterRow}>
+          <Text style={styles.filterLabel}>Can use oven</Text>
+          <Switch
+            value={oven}
+            onValueChange={setOven}
+            trackColor={{ true: Home.green, false: Home.trackOff }}
+            thumbColor="#ffffff"
+            // @ts-expect-error react-native-web-only prop
+            activeThumbColor="#ffffff"
+          />
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
-const GREEN = "#2f7d4f";
-
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#ffffff", paddingHorizontal: 16 },
-  title: { fontSize: 28, fontWeight: "700", color: "#1a1a1a", marginTop: 8 },
-  subtitle: { fontSize: 15, color: "#666666", marginBottom: 16 },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingBottom: 16 },
-  chip: {
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: "#d0d0d0",
-    backgroundColor: "#f7f7f7",
-  },
-  chipSelected: { backgroundColor: GREEN, borderColor: GREEN },
-  chipText: { fontSize: 15, color: "#1a1a1a" },
-  chipTextSelected: { color: "#ffffff", fontWeight: "600" },
-  addRow: { flexDirection: "row", gap: 8, marginBottom: 12 },
-  input: {
+  // The web tab bar sits on top of the page, so web needs room above the header.
+  screen: {
     flex: 1,
-    borderWidth: 1,
-    borderColor: "#d0d0d0",
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 15,
-    color: "#1a1a1a",
+    backgroundColor: Home.background,
+    paddingTop: Platform.OS === "web" ? 72 : 0,
   },
-  addButton: {
+  suggestionsScreen: { paddingHorizontal: PageMargin },
+  content: { paddingHorizontal: PageMargin, paddingBottom: 24, gap: 12 },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: 8,
+  },
+  wordmark: { fontSize: 28, fontWeight: "700", color: Home.text },
+  profilePill: {
+    minHeight: 44,
     justifyContent: "center",
     paddingHorizontal: 16,
-    borderRadius: 10,
-    backgroundColor: "#1a1a1a",
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: Home.text,
   },
-  addButtonText: { color: "#ffffff", fontWeight: "600" },
-  potsRow: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 },
-  potsLabel: { flex: 1, fontSize: 15, color: "#1a1a1a" },
-  potsButton: {
-    width: 36,
-    height: 36,
+  profilePillText: { fontSize: 16, color: Home.text },
+  heading: { fontSize: 16, fontWeight: "600", color: Home.text },
+  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  chip: {
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: 14,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: Home.border,
+    backgroundColor: Home.background,
+  },
+  chipSelected: { backgroundColor: Home.green, borderColor: Home.green },
+  chipText: { fontSize: 16, color: Home.text },
+  chipTextSelected: { color: "#ffffff", fontWeight: "600" },
+  input: {
+    minHeight: 44,
+    borderWidth: 1,
+    borderColor: Home.border,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    fontSize: 16,
+    color: Home.text,
+    backgroundColor: Home.background,
+  },
+  thinkButton: {
+    alignSelf: "stretch",
+    minHeight: 48,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 18,
-    backgroundColor: "#1a1a1a",
+    borderRadius: 8,
+    backgroundColor: Home.green,
+  },
+  thinkText: { color: "#ffffff", fontSize: 16, fontWeight: "600" },
+  dimmed: { opacity: 0.4 },
+  filterRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
+  filterLabel: { flex: 1, fontSize: 16, color: Home.text },
+  choppingSlider: { width: 140, height: 36 },
+  choppingValue: { fontSize: 16, fontWeight: "600", color: Home.text, minWidth: 64, textAlign: "right" },
+  potsButton: {
+    width: 32,
+    height: 32,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 16,
+    backgroundColor: Home.text,
   },
   potsButtonText: { color: "#ffffff", fontSize: 20, fontWeight: "600" },
-  potsValue: { fontSize: 17, fontWeight: "600", color: "#1a1a1a", minWidth: 20, textAlign: "center" },
-  // The label sizes to its text so it stays on one line; the slider takes the rest.
-  choppingLabel: { flexGrow: 0, flexShrink: 0, flexBasis: "auto" },
-  choppingSlider: { flex: 1, minWidth: 0, height: 36 },
-  choppingValue: { fontSize: 15, fontWeight: "600", color: "#1a1a1a", minWidth: 64, textAlign: "right" },
+  potsValue: { fontSize: 16, fontWeight: "600", color: Home.text, minWidth: 36, textAlign: "center" },
+  // Suggestions view
+  title: { fontSize: 28, fontWeight: "700", color: "#1a1a1a", marginTop: 8 },
   footer: {
     flexDirection: "row",
     alignItems: "center",
@@ -320,14 +376,12 @@ const styles = StyleSheet.create({
     gap: 16,
     paddingBottom: 24,
   },
-  clearText: { color: "#666666", fontSize: 15 },
   suggestButton: {
-    backgroundColor: GREEN,
+    backgroundColor: Home.green,
     paddingVertical: 14,
     paddingHorizontal: 20,
     borderRadius: 12,
   },
-  suggestDisabled: { opacity: 0.4 },
   suggestText: { color: "#ffffff", fontSize: 16, fontWeight: "600" },
   cardList: { gap: 12, paddingVertical: 16 },
   card: {
@@ -339,6 +393,5 @@ const styles = StyleSheet.create({
   },
   cardTitle: { fontSize: 18, fontWeight: "600", color: "#1a1a1a", marginBottom: 4 },
   cardDescription: { fontSize: 15, color: "#444444", marginBottom: 8 },
-  cardMeta: { fontSize: 13, color: "#2f7d4f", fontWeight: "600" },
+  cardMeta: { fontSize: 13, color: Home.green, fontWeight: "600" },
 });
-

@@ -24,7 +24,7 @@ Re-lay out `mobile/src/app/(tabs)/index.tsx` to match `docs/design/home-wirefram
    - `suggestRecipe`, `addIngredient`, `refresh` and the effect: unchanged.
 3. `index.tsx`, the ingredients-view JSX: one `SafeAreaView` holding a `ScrollView` (`keyboardShouldPersistTaps="handled"`, content `paddingHorizontal: PageMargin`) with these children in order:
    - header row (`justifyContent: "space-between"`): wordmark Text + Pressable pill (border `Home.text`, radius 999, `hitSlop`).
-   - "Most used" heading (16, 600) + wrapping chips from `sorted`; selected chips are filled green with white text, the rest white with a grey border; no counts.
+   - "Most used" heading (16, 600) + wrapping chips from `sorted.slice(0, 12)` (top 12, per Sam); selected chips are filled green with white text, the rest white with a grey border; no counts.
    - TextInput (`minHeight: 44`, fontSize 16, border `Home.border`, radius 8).
    - "To Use" heading + `[...selected].map(name => <Pressable onPress={() => remove(name)}>` filled green chip `{name} ×` with `accessibilityLabel={\`Remove ${name}\`}`.
    - "Think for me" Pressable (`alignSelf: "stretch"`, green, radius 8, `minHeight: 48`). Keep the loading spinner, `disabled={loading}`, and the dimmed style when nothing is selected.
@@ -49,7 +49,10 @@ Re-lay out `mobile/src/app/(tabs)/index.tsx` to match `docs/design/home-wirefram
 - Suggestions/recipe screens, tab bar (`app-tabs*.tsx`), Worker/server changes, a shared chip component.
 - `recipe.tsx` fallback `maxPots ?? 3` (home always sends it).
 
-## Questions (not blocking; defaults above are used unless Sam says otherwise)
+## Sam's answers (feedback.md)
+Keep the tab bar (web top padding). Most used = top 12. Input placeholder is "select your ingredients". Defaults are Any (pots and chopping). "To Use" heading stays always shown.
+
+## Questions (resolved; not blocking; defaults above are used unless Sam says otherwise)
 - The wireframe has a Profile pill and no tab bar. Keep the tab bar (default; on web it needs top padding), or hide it?
 - "Most used": show all ingredients (default), or only the top N?
 - "To Use" heading when nothing is selected: always shown (default, as in the wireframe), or hidden?
