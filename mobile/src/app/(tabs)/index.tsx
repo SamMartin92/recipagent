@@ -5,6 +5,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   View,
@@ -32,6 +33,7 @@ export default function IngredientsScreen() {
   const [loading, setLoading] = useState(false);
   // Screen state only: not saved to the server.
   const [maxPots, setMaxPots] = useState(3);
+  const [oven, setOven] = useState(true);
   const [suggestions, setSuggestions] = useState<Suggestion[] | null>(null); // null = no recipe showing
 
   // Most-used first; ties sorted alphabetically.
@@ -104,7 +106,7 @@ export default function IngredientsScreen() {
     setLoading(true);
 
     try {
-      const list = await getSuggestions(token, chosen, profile, maxPots);
+      const list = await getSuggestions(token, chosen, profile, maxPots, oven);
       setLastIngredients(chosen);
       setSuggestions(list);
     } catch (err) {
@@ -130,6 +132,7 @@ export default function IngredientsScreen() {
                     suggestion: JSON.stringify(s),
                     ingredients: JSON.stringify(lastIngredients),
                     maxPots: String(maxPots),
+                    oven: oven ? "1" : "0",
                   },
                 })
               }
@@ -207,6 +210,11 @@ export default function IngredientsScreen() {
         >
           <Text style={styles.potsButtonText}>+</Text>
         </Pressable>
+      </View>
+
+      <View style={styles.potsRow}>
+        <Text style={styles.potsLabel}>Oven</Text>
+        <Switch value={oven} onValueChange={setOven} trackColor={{ true: GREEN }} />
       </View>
 
       <View style={styles.footer}>

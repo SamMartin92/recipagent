@@ -30,6 +30,7 @@ type SuggestRequest = {
   diets?: string[];
   notes?: string;
   maxPots?: number; // optional; older app builds don't send it
+  oven?: boolean; // optional; older app builds don't send it
 };
 
 type Suggestion = {
@@ -45,6 +46,7 @@ type RecipeRequest = {
   diets?: string[];
   notes?: string;
   maxPots?: number;
+  oven?: boolean; // optional; older app builds don't send it
 };
 
 type Recipe = {
@@ -80,6 +82,7 @@ Give exactly 3 suggestions, in this order:
 Do not label or explain the order.
 Each description is one short sentence. "minutes" is the total time to make it.
 If a pots/pans limit is given, it is a strict maximum: never use more pots, pans or trays than that.
+If the user says they have no oven, that is strict: never use an oven.
 Strictly respect user's dietary restrictions and consider their likes and dislikes. Never suggest a meal that violates those.`;
 
 const RECIPE_PROMPT = `You write clear home-cooking recipes.
@@ -90,6 +93,7 @@ Write the full recipe for exactly the dish described, matching its title and des
 Use the listed ingredients plus the basics; it doesn't need to use every ingredient.
 Give each ingredient with an amount. Keep steps short, one action each, in order.
 If a pots/pans limit is given, it is a strict maximum: never use more pots, pans or trays than that.
+If the user says they have no oven, that is strict: never use an oven.
 Strictly respect user's dietary restrictions and consider their likes and dislikes. Never suggest a meal that violates those`;
 
 const CHAT_PROMPT = `You are a cooking assistant chatting with a home cook about the recipe below.
@@ -199,6 +203,12 @@ function potsLine(maxPots?: number): string {
   return `\nUse at most ${maxPots} pots/pans in total (fewer is fine).`;
 }
 
+// Returns a "\n"-prefixed prompt line only when the user has no oven; true or missing adds nothing.
+function ovenLine(oven?: boolean): string {
+  if (oven !== false) return "";
+  return "\nNo oven: never use an oven (no baking or roasting in the oven).";
+}
+
 // ---------- Routes ----------
 
 // POST /suggest  { ingredients: [...] }  ->  { suggestions: [3 x Suggestion] }
@@ -226,7 +236,7 @@ async function handleSuggest(request: Request, env: Env): Promise<Response> {
     messages: [
       {
         role: "user",
-        content: `Ingredients I have: ${body.ingredients.join(", ")}.\n${profileLines(basics, body.diets, body.notes)}${potsLine(body.maxPots)}`,
+        content: `Ingredients I have: ${body.ingredients.join(", ")}.\n${profileLines(basics, body.diets, body.notes)}${potsLine(body.maxPots)}${ovenLine(body.oven)}`,
       },
     ],
   });
@@ -266,7 +276,7 @@ async function handleRecipe(request: Request, env: Env): Promise<Response> {
         content:
           `Dish: ${title}. ${description}\n` +
           `Ingredients I have: ${body.ingredients.join(", ")}.\n` +
-          `${profileLines(basics, body.diets, body.notes)}${potsLine(body.maxPots)}`,
+          `${profileLines(basics, body.diets, body.notes)}${potsLine(body.maxPots)}${ovenLine(body.oven)}`,
       },
     ],
   });
