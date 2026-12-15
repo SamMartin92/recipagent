@@ -21,6 +21,8 @@ import { notify } from "@/lib/notify";
 
 const MIN_POTS = 1;
 const MAX_POTS = 5;
+// Index + 1 is the level sent to the Worker (1 = least chopping, 4 = no limit).
+const CHOPPING_LEVELS = ["Minimal", "Light", "Some", "Any"];
 
 export default function IngredientsScreen() {
   const router = useRouter();
@@ -34,6 +36,7 @@ export default function IngredientsScreen() {
   // Screen state only: not saved to the server.
   const [maxPots, setMaxPots] = useState(3);
   const [oven, setOven] = useState(true);
+  const [chopping, setChopping] = useState(4);
   const [suggestions, setSuggestions] = useState<Suggestion[] | null>(null); // null = no recipe showing
 
   // Most-used first; ties sorted alphabetically.
@@ -106,7 +109,7 @@ export default function IngredientsScreen() {
     setLoading(true);
 
     try {
-      const list = await getSuggestions(token, chosen, profile, maxPots, oven);
+      const list = await getSuggestions(token, chosen, profile, maxPots, oven, chopping);
       setLastIngredients(chosen);
       setSuggestions(list);
     } catch (err) {
@@ -133,6 +136,7 @@ export default function IngredientsScreen() {
                     ingredients: JSON.stringify(lastIngredients),
                     maxPots: String(maxPots),
                     oven: oven ? "1" : "0",
+                    chopping: String(chopping),
                   },
                 })
               }
@@ -217,6 +221,23 @@ export default function IngredientsScreen() {
         <Switch value={oven} onValueChange={setOven} trackColor={{ true: GREEN }} />
       </View>
 
+      <View style={styles.potsRow}>
+        <Text style={styles.potsLabel}>Chopping</Text>
+        <View style={styles.choppingSteps}>
+          {CHOPPING_LEVELS.map((label, i) => (
+            <Pressable
+              key={label}
+              onPress={() => setChopping(i + 1)}
+              style={[styles.choppingStep, chopping === i + 1 && styles.choppingStepSelected]}
+            >
+              <Text style={[styles.choppingStepText, chopping === i + 1 && styles.choppingStepTextSelected]}>
+                {label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      </View>
+
       <View style={styles.footer}>
         {selected.size > 0 && (
           <Pressable onPress={() => setSelected(new Set())}>
@@ -289,6 +310,18 @@ const styles = StyleSheet.create({
   },
   potsButtonText: { color: "#ffffff", fontSize: 20, fontWeight: "600" },
   potsValue: { fontSize: 17, fontWeight: "600", color: "#1a1a1a", minWidth: 20, textAlign: "center" },
+  choppingSteps: { flexDirection: "row", gap: 4 },
+  choppingStep: {
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "#d0d0d0",
+    backgroundColor: "#f7f7f7",
+  },
+  choppingStepSelected: { backgroundColor: GREEN, borderColor: GREEN },
+  choppingStepText: { fontSize: 13, color: "#1a1a1a" },
+  choppingStepTextSelected: { color: "#ffffff", fontWeight: "600" },
   footer: {
     flexDirection: "row",
     alignItems: "center",

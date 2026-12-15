@@ -17,12 +17,12 @@ function profileFields(profile: Profile) {
   return { basics: profile.basics, diets: profile.diets, notes: profile.notes };
 }
   
-export async function getSuggestions(token: string, ingredients: string[], profile: Profile, maxPots: number, oven: boolean): Promise<Suggestion[]> {
+export async function getSuggestions(token: string, ingredients: string[], profile: Profile, maxPots: number, oven: boolean, chopping: number): Promise<Suggestion[]> {
   if (MOCK) return MOCK_SUGGESTIONS;
   const response = await fetch(`${PROXY_URL}/suggest`, {
     method: "POST",
     headers: headers(token),
-    body: JSON.stringify({ ingredients, maxPots, oven, ...profileFields(profile) }),
+    body: JSON.stringify({ ingredients, maxPots, oven, chopping, ...profileFields(profile) }),
   });
 
   // fetch doesn't throw on 4xx/5xx, so check ourselves.
@@ -34,12 +34,12 @@ export async function getSuggestions(token: string, ingredients: string[], profi
   return data.suggestions;
 }
 
-export async function getRecipe(token: string, suggestion: Suggestion, ingredients: string[], profile: Profile, maxPots: number, oven: boolean): Promise<Recipe> {
+export async function getRecipe(token: string, suggestion: Suggestion, ingredients: string[], profile: Profile, maxPots: number, oven: boolean, chopping: number): Promise<Recipe> {
   if (MOCK) return MOCK_RECIPE;
   const response = await fetch(`${PROXY_URL}/recipe`, {
     method: "POST",
     headers: headers(token),
-    body: JSON.stringify({ suggestion, ingredients, maxPots, oven, ...profileFields(profile) }),
+    body: JSON.stringify({ suggestion, ingredients, maxPots, oven, chopping, ...profileFields(profile) }),
   });
 
   // fetch doesn't throw on 4xx/5xx, so check ourselves.
