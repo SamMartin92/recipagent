@@ -1,0 +1,1 @@
+- plan: 2026-12-15 Claude Code/claude-opus-5-5: 4-step Chopping control (Minimal/Light/Some/Any, default Any) on Ingredients, sent as `chopping` 1–4 to /suggest and /recipe; Worker adds guidance line for 1–3 only; proxy tests; chat unchanged.
