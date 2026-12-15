@@ -1,6 +1,6 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { Pressable, Text, useColorScheme } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { AuthProvider, useAuth } from '@/context/auth';
@@ -31,6 +31,16 @@ function recipeBackTitle(params?: { favouriteId?: string }): string {
   return params?.favouriteId ? 'Profile' : 'Home';
 }
 
+// Replaces the default header back button so we can show a "<" next to the label on every platform.
+function RecipeBackButton({ label }: { label: string }) {
+  const router = useRouter();
+  return (
+    <Pressable style={{ paddingHorizontal: 12 }} onPress={() => router.back()} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Back to ${label}`}>
+      <Text style={{ fontSize: 17, color: '#007AFF' }}>{`< ${label}`}</Text>
+    </Pressable>
+  );
+}
+
 function RootNavigator() {
   const { token,loading } = useAuth();
   console.log("auth:", { token, loading });
@@ -43,10 +53,14 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
           name="recipe"
-          options={({ route }) => ({
-            title: 'Recipe',
-            headerBackTitle: recipeBackTitle(route.params as { favouriteId?: string } | undefined),
-          })}
+          options={({ route }) => {
+            const label = recipeBackTitle(route.params as { favouriteId?: string } | undefined);
+            return {
+              title: 'Recipe',
+              headerBackTitle: label,
+              headerLeft: () => <RecipeBackButton label={label} />,
+            };
+          }}
         />
       </Stack.Protected>
       <Stack.Protected guard={!token}>
