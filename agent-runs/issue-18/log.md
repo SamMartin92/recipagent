@@ -1,0 +1,1 @@
+- plan: 2026-12-15 Claude Code/claude-opus-5-5: Oven switch (default on) on the Ingredients screen, sent as `oven` to /suggest and /recipe; Worker adds a strict "no oven" line only when `oven === false`; proxy tests added; chat unchanged.
