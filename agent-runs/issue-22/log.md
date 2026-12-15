@@ -1,0 +1,1 @@
+- plan: 2026-12-15 Claude Code/claude-opus-5-5: 4-level Chopping slider (default 4 = Any) under Oven on Ingredients, sent as `chopping` to /suggest and /recipe; Worker adds a "Chopping level" line only for 1–3 with interpretation guidance in both prompts; proxy tests; needs new APK.
