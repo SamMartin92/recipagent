@@ -73,10 +73,6 @@ export default function IngredientsScreen() {
     });
   }
 
-  function openProfile() {
-    router.navigate("/profile");
-  }
-
   function decreasePots() {
     setMaxPots((prev) => Math.max(MIN_POTS, prev - 1));
   }
@@ -182,9 +178,6 @@ export default function IngredientsScreen() {
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
           <Text style={styles.wordmark}>foodbrɐin.</Text>
-          <Pressable style={styles.profilePill} onPress={openProfile} hitSlop={8}>
-            <Text style={styles.profilePillText}>Profile</Text>
-          </Pressable>
         </View>
 
         <Text style={styles.heading}>Most used</Text>
@@ -306,19 +299,9 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     marginTop: 8,
   },
   wordmark: { fontSize: 28, fontWeight: "700", color: Home.text },
-  profilePill: {
-    minHeight: 44,
-    justifyContent: "center",
-    paddingHorizontal: 16,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: Home.text,
-  },
-  profilePillText: { fontSize: 16, color: Home.text },
   heading: { fontSize: 16, fontWeight: "600", color: Home.text },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: {

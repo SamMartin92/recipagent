@@ -62,8 +62,6 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={styles.title}>Profile</Text>
-
         {/* Basic ingredients */}
         <Text style={styles.heading}>Basic ingredients</Text>
         <Text style={styles.hint}>Things you always have. Recipes can use these. Tap one to remove it.</Text>
@@ -150,7 +148,6 @@ const GREEN = "#2f7d4f";
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#ffffff" },
   content: { paddingHorizontal: 16, paddingBottom: 48 },
-  title: { fontSize: 28, fontWeight: "700", color: "#1a1a1a", marginTop: 8 },
   heading: { fontSize: 18, fontWeight: "700", color: "#1a1a1a", marginTop: 24, marginBottom: 4 },
   hint: { fontSize: 14, color: "#666666", marginBottom: 12 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8, marginBottom: 12 },
