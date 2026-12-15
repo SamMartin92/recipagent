@@ -94,4 +94,47 @@ describe("proxy worker", () => {
 			expect(String(fetchMock.mock.calls[1][1].body)).not.toContain("Use at most");
 		},
 	);
+
+	it("tells the model there is no oven on /suggest when oven is false", async () => {
+		const suggestions = [1, 2, 3].map((n) => ({ title: `Dish ${n}`, description: "Tasty.", minutes: 10 }));
+		const fetchMock = vi
+			.fn()
+			.mockResolvedValueOnce(new Response("ok", { status: 200 })) // /me/check
+			.mockResolvedValueOnce(Response.json({ content: [{ type: "tool_use", input: { suggestions } }] })); // Anthropic
+		vi.stubGlobal("fetch", fetchMock);
+
+		const res = await call(
+			new Request("https://example.com/suggest", {
+				method: "POST",
+				headers: { Authorization: "Bearer abc" },
+				body: JSON.stringify({ ingredients: ["egg"], oven: false }),
+			}),
+		);
+
+		expect(res.status).toBe(200);
+		expect(String(fetchMock.mock.calls[1][1].body)).toContain("No oven");
+	});
+
+	it.each([{ label: "true", extra: { oven: true } }, { label: "missing", extra: {} }])(
+		"adds no oven line to the prompt when oven is $label",
+		async ({ extra }) => {
+			const suggestions = [1, 2, 3].map((n) => ({ title: `Dish ${n}`, description: "Tasty.", minutes: 10 }));
+			const fetchMock = vi
+				.fn()
+				.mockResolvedValueOnce(new Response("ok", { status: 200 })) // /me/check
+				.mockResolvedValueOnce(Response.json({ content: [{ type: "tool_use", input: { suggestions } }] })); // Anthropic
+			vi.stubGlobal("fetch", fetchMock);
+
+			const res = await call(
+				new Request("https://example.com/suggest", {
+					method: "POST",
+					headers: { Authorization: "Bearer abc" },
+					body: JSON.stringify({ ingredients: ["egg"], ...extra }),
+				}),
+			);
+
+			expect(res.status).toBe(200);
+			expect(String(fetchMock.mock.calls[1][1].body)).not.toContain("No oven");
+		},
+	);
 });
