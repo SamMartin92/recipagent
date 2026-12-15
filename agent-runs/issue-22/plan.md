@@ -5,11 +5,11 @@ Implementer effort: high
 UI change: yes
 
 ## Goal
-Add a 4-step "Chopping" slider (`@react-native-community/slider`) on the Ingredients screen under the Oven switch. Its level (1 = minimal chopping … 4 = no limit) is sent to `/suggest` and `/recipe`, and the Worker adds a prompt line the LLM interprets using guidance in the prompts.
+Add a 4-step "Level of chopping" slider (`@react-native-community/slider`) on the Ingredients screen under the Oven switch. Its level (1 = minimal chopping … 4 = no limit) is sent to `/suggest` and `/recipe`, and the Worker adds a prompt line the LLM interprets using guidance in the prompts.
 
 ## Acceptance criteria
 - [ ] `@react-native-community/slider` is in `mobile/package.json`, added with `npx expo install`.
-- [ ] Ingredients screen shows a "Chopping" row under "Oven": label, slider snapping to 1–4, and the current level's word (Minimal / Light / Some / Any). Default 4 (Any) so behaviour is unchanged until moved.
+- [ ] Ingredients screen shows a row under "Oven" labelled exactly "Level of chopping" (Sam's wording): label, slider snapping to 1–4, and the current level's word (Minimal / Light / Some / Any). Default 4 (Any) so behaviour is unchanged until moved.
 - [ ] `/suggest` and `/recipe` requests send `chopping: <1-4>`; the recipe screen gets it via a route param (missing = 4).
 - [ ] Worker adds a chopping line only for integer levels 1–3; 4, missing or invalid add nothing (old builds still work).
 - [ ] `SUGGEST_PROMPT` and `RECIPE_PROMPT` explain how to interpret levels 1–3.
@@ -29,14 +29,14 @@ Add a 4-step "Chopping" slider (`@react-native-community/slider`) on the Ingredi
    - `import Slider from "@react-native-community/slider";`
    - next to `oven`: `const [chopping, setChopping] = useState(4);`
    - top-level constant `const CHOPPING_LABELS = ["Minimal", "Light", "Some", "Any"];` (index = level − 1).
-   - below the Oven row, a row reusing `styles.potsRow`/`styles.potsLabel`: `<Text>Chopping</Text>`, `<Slider style={styles.choppingSlider} minimumValue={1} maximumValue={4} step={1} value={chopping} onValueChange={setChopping} minimumTrackTintColor={GREEN} thumbTintColor={GREEN} />`, then `<Text style={styles.choppingValue}>{CHOPPING_LABELS[chopping - 1]}</Text>`.
+   - below the Oven row, a row reusing `styles.potsRow`/`styles.potsLabel`: `<Text style={styles.potsLabel}>Level of chopping</Text>`, `<Slider style={styles.choppingSlider} minimumValue={1} maximumValue={4} step={1} value={chopping} onValueChange={setChopping} minimumTrackTintColor={GREEN} thumbTintColor={GREEN} />`, then `<Text style={styles.choppingValue}>{CHOPPING_LABELS[chopping - 1]}</Text>`.
    - styles: `choppingSlider: { flex: 2, height: 36 }`, `choppingValue: { fontSize: 15, fontWeight: "600", color: "#1a1a1a", minWidth: 64, textAlign: "right" }`.
    - pass `chopping` to `getSuggestions(...)`; add `chopping: String(chopping)` to the recipe `router.push` params.
 6. `mobile/src/app/recipe.tsx`: add `chopping?: string` to the params type; pass `Number(params.chopping ?? 4)` as the last `getRecipe` arg; add `params.chopping` to the effect deps.
 
 ## Verify
 - `scripts/check.sh` (typecheck, lint, proxy tests, web build: confirms the slider bundles for web).
-- `scripts/screenshots.sh agent-runs/issue-22/screenshots ingredients`: Chopping row under Oven, slider visible with "Any", footer still on screen.
+- `scripts/screenshots.sh agent-runs/issue-22/screenshots ingredients`: "Level of chopping" row under Oven, label on one line (if it wraps, change `choppingSlider` to `flex: 1.5`), slider visible with "Any", footer still on screen.
 - Read the final prompt strings: chopping line only for levels 1–3.
 
 ## Risks
