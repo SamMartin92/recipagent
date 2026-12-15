@@ -1,0 +1,1 @@
+- plan: 2026-12-15 Claude Code/claude-opus-5-5: blocked. Issue #16 is a title only ("back symbol in the switching tabs button") and could mean the web tab pills, the native tabs or the Recipe header back button, so the questions are in plan.md and Steps are left empty.
