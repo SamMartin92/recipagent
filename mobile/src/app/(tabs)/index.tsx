@@ -355,8 +355,9 @@ const styles = StyleSheet.create({
   dimmed: { opacity: 0.4 },
   filterRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
   filterLabel: { flex: 1, fontSize: 16, color: Home.text },
-  choppingSlider: { width: 140, height: 36 },
-  choppingValue: { fontSize: 16, fontWeight: "600", color: Home.text, minWidth: 64, textAlign: "right" },
+  // Narrow enough that "Level of chopping" fits on one line on a 375pt-wide phone.
+  choppingSlider: { width: 96, height: 36 },
+  choppingValue: { fontSize: 16, fontWeight: "600", color: Home.text, minWidth: 40, textAlign: "right" },
   potsButton: {
     width: 32,
     height: 32,

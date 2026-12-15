@@ -8,7 +8,7 @@ UI change: yes
 Re-lay out `mobile/src/app/(tabs)/index.tsx` to match `docs/design/home-wireframe.png` (header → Most used → input → To Use → Think for me → 3 filter rows) in one vertical scroll. Keep the same data, API calls and suggestions view. Pots/pans gets an "Any" value.
 
 ## Acceptance criteria
-- [ ] Order: header (wordmark `foodbrɐin.` left, outlined "Profile" pill right, opens the Profile tab) / "Most used" chips / input "What have you got" / "To Use" chips `Name ×` / full-width "Think for me" / filter rows "Level of chopping", "Pots/pans Max", "Can use oven". No other headings or copy: the subtitle, use counts, "Add" button, "Clear" and the "(n)" count on the button are all gone.
+- [ ] Order: header (wordmark `foodbrɐin.` left, outlined "Profile" pill right, opens the Profile tab) / "Most used" chips / input (placeholder "select your ingredients") / "To Use" chips `Name ×` / full-width "Think for me" / filter rows "Level of chopping", "Pots/pans Max", "Can use oven". No other headings or copy: the subtitle, use counts, "Add" button, "Clear" and the "(n)" count on the button are all gone.
 - [ ] Tapping a Most used chip toggles it in To Use. Submitting the input adds it to To Use and clears the input. Tapping a To Use chip removes it and deselects its Most used chip (all one `selected` Set).
 - [ ] Defaults: chopping 4 "Any", pots "Any" (top of range: 1–5 then Any), oven on. Filters still go to `getSuggestions` and the recipe params.
 - [ ] All greens `#1F6B45` (chips, button, slider, switch track, suggestions meta). Chip and input borders `#9E9E9E`, black text, white background. All of these colours plus the page margin live in `src/constants/theme.ts`.
