@@ -31,6 +31,7 @@ type SuggestRequest = {
   notes?: string;
   maxPots?: number; // optional; older app builds don't send it
   oven?: boolean; // optional; older app builds don't send it
+  chopping?: number; // optional; older app builds don't send it
 };
 
 type Suggestion = {
@@ -47,6 +48,7 @@ type RecipeRequest = {
   notes?: string;
   maxPots?: number;
   oven?: boolean; // optional; older app builds don't send it
+  chopping?: number; // optional; older app builds don't send it
 };
 
 type Recipe = {
@@ -83,6 +85,7 @@ Do not label or explain the order.
 Each description is one short sentence. "minutes" is the total time to make it.
 If a pots/pans limit is given, it is a strict maximum: never use more pots, pans or trays than that.
 If the user says they have no oven, that is strict: never use an oven.
+If a chopping level is given, respect it: 1 = minimal chopping (at most one quick cut, prefer whole, torn, grated or ready-to-use ingredients), 2 = light chopping (a few simple cuts), 3 = moderate chopping. Without a level there is no limit.
 Strictly respect user's dietary restrictions and consider their likes and dislikes. Never suggest a meal that violates those.`;
 
 const RECIPE_PROMPT = `You write clear home-cooking recipes.
@@ -94,6 +97,7 @@ Use the listed ingredients plus the basics; it doesn't need to use every ingredi
 Give each ingredient with an amount. Keep steps short, one action each, in order.
 If a pots/pans limit is given, it is a strict maximum: never use more pots, pans or trays than that.
 If the user says they have no oven, that is strict: never use an oven.
+If a chopping level is given, respect it: 1 = minimal chopping (at most one quick cut, prefer whole, torn, grated or ready-to-use ingredients), 2 = light chopping (a few simple cuts), 3 = moderate chopping. Without a level there is no limit.
 Strictly respect user's dietary restrictions and consider their likes and dislikes. Never suggest a meal that violates those`;
 
 const CHAT_PROMPT = `You are a cooking assistant chatting with a home cook about the recipe below.
@@ -209,6 +213,13 @@ function ovenLine(oven?: boolean): string {
   return "\nNo oven: never use an oven (no baking or roasting in the oven).";
 }
 
+// Returns a "\n"-prefixed prompt line only for chopping levels 1-3; 4 (no limit), missing or invalid adds nothing.
+function choppingLine(chopping?: number): string {
+  if (chopping === undefined || !Number.isInteger(chopping)) return "";
+  if (chopping < 1 || chopping > 3) return "";
+  return `\nChopping level: ${chopping} of 4.`;
+}
+
 // ---------- Routes ----------
 
 // POST /suggest  { ingredients: [...] }  ->  { suggestions: [3 x Suggestion] }
@@ -236,7 +247,7 @@ async function handleSuggest(request: Request, env: Env): Promise<Response> {
     messages: [
       {
         role: "user",
-        content: `Ingredients I have: ${body.ingredients.join(", ")}.\n${profileLines(basics, body.diets, body.notes)}${potsLine(body.maxPots)}${ovenLine(body.oven)}`,
+        content: `Ingredients I have: ${body.ingredients.join(", ")}.\n${profileLines(basics, body.diets, body.notes)}${potsLine(body.maxPots)}${ovenLine(body.oven)}${choppingLine(body.chopping)}`,
       },
     ],
   });
@@ -276,7 +287,7 @@ async function handleRecipe(request: Request, env: Env): Promise<Response> {
         content:
           `Dish: ${title}. ${description}\n` +
           `Ingredients I have: ${body.ingredients.join(", ")}.\n` +
-          `${profileLines(basics, body.diets, body.notes)}${potsLine(body.maxPots)}${ovenLine(body.oven)}`,
+          `${profileLines(basics, body.diets, body.notes)}${potsLine(body.maxPots)}${ovenLine(body.oven)}${choppingLine(body.chopping)}`,
       },
     ],
   });

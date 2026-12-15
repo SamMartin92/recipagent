@@ -10,6 +10,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import Slider from "@react-native-community/slider";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { getSuggestions } from "../../api/recipes";
@@ -21,6 +22,8 @@ import { notify } from "@/lib/notify";
 
 const MIN_POTS = 1;
 const MAX_POTS = 5;
+// Word shown for each chopping level; index = level - 1.
+const CHOPPING_LABELS = ["Minimal", "Light", "Some", "Any"];
 
 export default function IngredientsScreen() {
   const router = useRouter();
@@ -34,6 +37,7 @@ export default function IngredientsScreen() {
   // Screen state only: not saved to the server.
   const [maxPots, setMaxPots] = useState(3);
   const [oven, setOven] = useState(true);
+  const [chopping, setChopping] = useState(4); // 4 = no limit
   const [suggestions, setSuggestions] = useState<Suggestion[] | null>(null); // null = no recipe showing
 
   // Most-used first; ties sorted alphabetically.
@@ -106,7 +110,7 @@ export default function IngredientsScreen() {
     setLoading(true);
 
     try {
-      const list = await getSuggestions(token, chosen, profile, maxPots, oven);
+      const list = await getSuggestions(token, chosen, profile, maxPots, oven, chopping);
       setLastIngredients(chosen);
       setSuggestions(list);
     } catch (err) {
@@ -133,6 +137,7 @@ export default function IngredientsScreen() {
                     ingredients: JSON.stringify(lastIngredients),
                     maxPots: String(maxPots),
                     oven: oven ? "1" : "0",
+                    chopping: String(chopping),
                   },
                 })
               }
@@ -217,6 +222,21 @@ export default function IngredientsScreen() {
         <Switch value={oven} onValueChange={setOven} trackColor={{ true: GREEN }} />
       </View>
 
+      <View style={styles.potsRow}>
+        <Text style={[styles.potsLabel, styles.choppingLabel]}>Level of chopping</Text>
+        <Slider
+          style={styles.choppingSlider}
+          minimumValue={1}
+          maximumValue={4}
+          step={1}
+          value={chopping}
+          onValueChange={setChopping}
+          minimumTrackTintColor={GREEN}
+          thumbTintColor={GREEN}
+        />
+        <Text style={styles.choppingValue}>{CHOPPING_LABELS[chopping - 1]}</Text>
+      </View>
+
       <View style={styles.footer}>
         {selected.size > 0 && (
           <Pressable onPress={() => setSelected(new Set())}>
@@ -289,6 +309,10 @@ const styles = StyleSheet.create({
   },
   potsButtonText: { color: "#ffffff", fontSize: 20, fontWeight: "600" },
   potsValue: { fontSize: 17, fontWeight: "600", color: "#1a1a1a", minWidth: 20, textAlign: "center" },
+  // The label sizes to its text so it stays on one line; the slider takes the rest.
+  choppingLabel: { flexGrow: 0, flexShrink: 0, flexBasis: "auto" },
+  choppingSlider: { flex: 1, minWidth: 0, height: 36 },
+  choppingValue: { fontSize: 15, fontWeight: "600", color: "#1a1a1a", minWidth: 64, textAlign: "right" },
   footer: {
     flexDirection: "row",
     alignItems: "center",

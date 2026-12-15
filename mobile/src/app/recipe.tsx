@@ -23,7 +23,7 @@ import { notify } from "@/lib/notify";
 // Opened from a suggestion card. Params arrive as strings, so the card and
 // ingredients are passed as JSON and parsed back here.
 export default function RecipeScreen() {
-  const params = useLocalSearchParams<{ suggestion: string; ingredients: string; favouriteId?: string; maxPots?: string; oven?: string }>();
+  const params = useLocalSearchParams<{ suggestion: string; ingredients: string; favouriteId?: string; maxPots?: string; oven?: string; chopping?: string }>();
   const { token }= useAuth();
   const { profile } = useProfile();
   // Lazy initial state: the function runs once, on the first render. For a
@@ -62,13 +62,13 @@ export default function RecipeScreen() {
     // Opened from a suggestion card: generate the recipe.
     const suggestion = JSON.parse(params.suggestion!) as Suggestion;
     const list = JSON.parse(params.ingredients!) as string[];
-    getRecipe(token, suggestion, list, profile, Number(params.maxPots ?? 3), params.oven !== "0")
+    getRecipe(token, suggestion, list, profile, Number(params.maxPots ?? 3), params.oven !== "0", Number(params.chopping ?? 4))
       .then(setRecipe)
       .catch((err) => setError(String(err)));
     // `profile` is deliberately left out: editing the profile must not
     // regenerate (and replace) the recipe on screen.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params.favouriteId, params.suggestion, params.ingredients, params.maxPots, params.oven, token]);
+  }, [params.favouriteId, params.suggestion, params.ingredients, params.maxPots, params.oven, params.chopping, token]);
 
   async function send() {
     if (!token) return;
