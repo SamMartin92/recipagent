@@ -1,2 +1,5 @@
 - plan: 2026-12-15 Claude Code/claude-opus-5-5: 4-level Chopping slider (default 4 = Any) under Oven on Ingredients, sent as `chopping` to /suggest and /recipe; Worker adds a "Chopping level" line only for 1–3 with interpretation guidance in both prompts; proxy tests; needs new APK.
 - plan: 2026-12-15 Claude Code/claude-opus-5-5: revised per Sam's /go note: row label text is "Level of chopping"; added a screenshot check that the longer label stays on one line.
+- implement: 2026-12-15 Claude Code/claude-sonnet-5-5: BLOCKED at step 1, `npx expo install @react-native-community/slider` was not approved in the headless sandbox. No code files changed, checks not run.
+- review r1: 2026-12-15 Claude Code/claude-sonnet-5-5: FAIL, 1 finding
+- implement: 2026-12-15 Claude Code/claude-sonnet-5-5: BLOCKED again at step 1, `npx expo install @react-native-community/slider` still needs approval in the headless sandbox (denied with and without `cd mobile`). No code files changed, checks not run. Sam needs to run step 1 by hand and commit `mobile/package.json` + `mobile/package-lock.json`, or permit the command.
