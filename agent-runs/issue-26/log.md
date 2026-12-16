@@ -1,1 +1,2 @@
 - plan: 2026-12-16 Claude Code/claude-opus-5-5: make pots/pans stepper circular (Any → 1 → … → 5 → Any, − wraps too), buttons never disabled; one file
+- implement: 2026-12-16 Claude Sonnet 5.5: mobile/src/app/(tabs)/index.tsx, checks pass, no deviations

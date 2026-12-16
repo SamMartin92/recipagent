@@ -73,12 +73,13 @@ export default function IngredientsScreen() {
     });
   }
 
+  // The stepper is circular: Any → 1 → … → 5 → Any.
   function decreasePots() {
-    setMaxPots((prev) => Math.max(MIN_POTS, prev - 1));
+    setMaxPots((prev) => (prev === MIN_POTS ? ANY_POTS : prev - 1));
   }
 
   function increasePots() {
-    setMaxPots((prev) => Math.min(ANY_POTS, prev + 1));
+    setMaxPots((prev) => (prev === ANY_POTS ? MIN_POTS : prev + 1));
   }
 
   async function refresh() {
@@ -253,18 +254,16 @@ export default function IngredientsScreen() {
         <View style={styles.filterRow}>
           <Text style={styles.filterLabel}>Pots/pans Max</Text>
           <Pressable
-            style={[styles.potsButton, maxPots === MIN_POTS && styles.dimmed]}
+            style={styles.potsButton}
             onPress={decreasePots}
-            disabled={maxPots === MIN_POTS}
             hitSlop={6}
           >
             <Text style={styles.potsButtonText}>−</Text>
           </Pressable>
           <Text style={styles.potsValue}>{maxPots === ANY_POTS ? "Any" : maxPots}</Text>
           <Pressable
-            style={[styles.potsButton, maxPots === ANY_POTS && styles.dimmed]}
+            style={styles.potsButton}
             onPress={increasePots}
-            disabled={maxPots === ANY_POTS}
             hitSlop={6}
           >
             <Text style={styles.potsButtonText}>+</Text>
