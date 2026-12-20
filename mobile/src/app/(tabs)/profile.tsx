@@ -44,10 +44,6 @@ export default function ProfileScreen() {
     }));
   }
 
-  function setNotes(notes: string) {
-    setProfile((prev) => ({ ...prev, notes }));
-  }
-
   return (
     <SafeAreaView style={styles.screen} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -93,19 +89,15 @@ export default function ProfileScreen() {
           })}
         </View>
 
-        {/* Likes and dislikes */}
-        <Text style={styles.heading}>Likes and dislikes</Text>
-        <TextInput
-          style={[styles.input, styles.notes]}
-          placeholder="e.g. Don't like spicy food. Avoid processed ingredients."
-          placeholderTextColor="#8a8a8a"
-          value={profile.notes}
-          onChangeText={setNotes}
-          multiline
-          maxLength={500}
-          textAlignVertical="top"
-        />
-        <Text style={{ fontSize: 12, color: "#666666", marginTop: 4 }}>{profile.notes.length}/500</Text>
+        {/* My Tastes: the text box lives on its own screen */}
+        <Pressable
+          style={styles.tastesButton}
+          accessibilityRole="button"
+          onPress={() => router.push("/tastes")}
+        >
+          <Text style={styles.heading}>My Tastes</Text>
+          <Text>›</Text>
+        </Pressable>
 
         <Pressable style={styles.favouritesButton} onPress={() => router.push("/favourites")}>
           <Text style={styles.favouritesButtonText}>Favourites</Text>
@@ -155,5 +147,12 @@ const styles = StyleSheet.create({
   favouritesButtonText: { color: "#ffffff", fontWeight: "600" },
   signOutButton: { alignSelf: "flex-start", marginTop: 12, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 10, backgroundColor: "#b00020" },
   signOutButtonText: { color: "#ffffff", fontWeight: "600" },
-  notes: { minHeight: 120, marginTop: 8 },
+  tastesButton: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    borderBottomWidth: 1,
+    borderBottomColor: "#eeeeee",
+    paddingBottom: 8,
+  },
 });
