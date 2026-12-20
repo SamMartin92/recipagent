@@ -1,1 +1,2 @@
 - plan: 2026-12-20 Claude Code/claude-opus-5-5: rename Likes and dislikes to "My Tastes", move the input to a new pushed `tastes` screen opened from a Profile button, and reword the Worker prompts to say "tastes"
+- implement: 2026-12-20 Claude Code/claude-sonnet-5-5: mobile/src/app/tastes.tsx (new), _layout.tsx, (tabs)/profile.tsx, proxy/src/index.ts, types/profile.ts, scripts/screenshots/capture.mjs, AGENTS.md, checks pass, no deviations (grep for "likes and dislikes" still matches the plan-mandated comment in types/profile.ts)

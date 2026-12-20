@@ -20,7 +20,7 @@ Building this app is also a learning exercise so explain changes step by step an
 - **Profile**:
   - basics (chips)
   - diets (multi-select: Vegetarian, Vegan, Pescatarian, Gluten-free)
-  - free-text likes/dislikes (max 500 chars)
+  - My Tastes: free text on its own screen, opened from Profile (max 500 chars)
   - favourites list
   - log out
 - Possible later options: amount of chopping, number of pots/pans.
@@ -40,10 +40,11 @@ phone / web app (mobile/)
 
 ### mobile/ (Expo SDK 58, React Native, TypeScript, Expo Router)
 - **Screens** in `src/app/`:
-  - `_layout.tsx`: ThemeProvider → AnimatedSplashOverlay → AuthProvider → ProfileProvider → RootNavigator. Uses `Stack.Protected` guards: logged out shows only `login`; logged in shows `(tabs)` and `recipe`.
+  - `_layout.tsx`: ThemeProvider → AnimatedSplashOverlay → AuthProvider → ProfileProvider → RootNavigator. Uses `Stack.Protected` guards: logged out shows only `login`; logged in shows `(tabs)`, `recipe` and `tastes`.
   - `(tabs)/index.tsx`: Ingredients.
   - `(tabs)/profile.tsx`: Profile.
   - `recipe.tsx`: params `suggestion`, `ingredients` or `favouriteId`.
+  - `tastes.tsx`: My Tastes text box, pushed from Profile.
   - `login.tsx`: username + password (min 6). Logging in with a new username creates the account.
 - **Context**:
   - `src/context/auth.tsx`: token, username, `signIn`, `signOut`. On any 401 it logs out automatically via `setOnUnauthorized`.
@@ -58,7 +59,7 @@ phone / web app (mobile/)
 - **Platform-specific files**: `app-tabs.tsx` (native tabs) and `app-tabs.web.tsx` (web tabs). Keep both in sync when adding or renaming tabs.
 - **Env** (`mobile/.env`, git-ignored): `EXPO_PUBLIC_PROXY_URL`, `EXPO_PUBLIC_SERVER_URL`. These values are public; never put secrets in them.
 - **Mock mode** (`EXPO_PUBLIC_MOCK=1`): every function in `src/api/` returns fixed sample data from `src/api/mock.ts` and never calls the network. Set it on the command line only, never in `.env`. When you add or change an API function, add its mock branch too.
-- **Screenshots**: `scripts/screenshots.sh <out-dir> [screen...]` builds the web app in mock mode and saves iPhone-size PNGs with Playwright (headless; works on a Mac and in GitHub Actions). Name only the screens a change affects: `login`, `ingredients`, `suggestions`, `recipe`, `recipe-chat`, `profile`. With no names it saves all of them. A new screen or tab needs a new entry in `scripts/screenshots/capture.mjs`.
+- **Screenshots**: `scripts/screenshots.sh <out-dir> [screen...]` builds the web app in mock mode and saves iPhone-size PNGs with Playwright (headless; works on a Mac and in GitHub Actions). Name only the screens a change affects: `login`, `ingredients`, `suggestions`, `recipe`, `recipe-chat`, `profile`, `tastes`. With no names it saves all of them. A new screen or tab needs a new entry in `scripts/screenshots/capture.mjs`.
 - **Icons**:
   - `assets/images/` holds icon, android-icon-foreground, android-icon-monochrome, splash-icon and favicon.
   - `public/apple-touch-icon.png` is for iPhone "Add to Home Screen".

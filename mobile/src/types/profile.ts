@@ -2,7 +2,7 @@
 export type Profile = {
   basics: string[]; // ingredients always available, 
   diets: string[]; // empty = no restrictions
-  notes: string; // free-text likes and dislikes
+  notes: string; // free-text tastes (likes and dislikes)
 };
 
 export const DEFAULT_PROFILE: Profile = {

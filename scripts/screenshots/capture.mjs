@@ -104,6 +104,15 @@ const SCREENS = [
       await page.getByText("Vegetarian").first().waitFor();
     },
   },
+  {
+    name: "tastes",
+    reach: async (page, baseUrl) => {
+      await page.goto(`${baseUrl}/profile`);
+      await page.getByText("My Tastes").first().click();
+      // The placeholder attribute exists even when the mock notes fill the box.
+      await page.getByPlaceholder("Add your tastes here", { exact: false }).waitFor();
+    },
+  },
 ];
 
 // ---------- Command line ----------
