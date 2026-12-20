@@ -113,6 +113,15 @@ const SCREENS = [
       await page.getByText("Chickpea Shakshuka").waitFor();
     },
   },
+  {
+    name: "tastes",
+    reach: async (page, baseUrl) => {
+      // Open Profile, then tap the My Tastes row to push the screen.
+      await page.goto(`${baseUrl}/profile`);
+      await page.getByText("My Tastes").first().click();
+      await page.getByPlaceholder("Add your tastes here", { exact: false }).waitFor();
+    },
+  },
 ];
 
 // ---------- Command line ----------

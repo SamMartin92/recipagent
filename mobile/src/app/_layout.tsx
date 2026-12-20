@@ -70,6 +70,14 @@ function RootNavigator() {
             headerLeft: () => <RecipeBackButton label="Profile" />,
           }}
         />
+        <Stack.Screen
+          name="tastes"
+          options={{
+            title: 'My Tastes',
+            headerBackTitle: 'Profile',
+            headerLeft: () => <RecipeBackButton label="Profile" />,
+          }}
+        />
       </Stack.Protected>
       <Stack.Protected guard={!token}>
         <Stack.Screen name="login" options={{ headerShown: false }} />

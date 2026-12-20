@@ -1,1 +1,2 @@
 - plan: 2026-12-20 Claude Code/claude-opus-5-5: "My Tastes" row on Profile pushes new `tastes.tsx` screen with the notes box; prompts and profileLines say "tastes"; adapted the issue-30 plan from the issue body to the post-#28 Profile (Favourites button, favourites stack screen)
+- implement: 2026-12-20 Claude Code/claude-sonnet-5-5: tastes.tsx (new), _layout.tsx, (tabs)/profile.tsx, proxy/src/index.ts, types/profile.ts, capture.mjs, AGENTS.md; checks pass; no deviations (the › sits slightly high on the My Tastes row because the heading style has marginTop 24)
