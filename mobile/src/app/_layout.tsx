@@ -26,9 +26,9 @@ export default function RootLayout() {
 
 
 // By default the back label is the previous route's name, which for the tab group is "(tabs)".
-// Profile pushes Recipe with `favouriteId`; Home pushes it with `suggestion`/`ingredients`.
+// Favourites pushes Recipe with `favouriteId`; Home pushes it with `suggestion`/`ingredients`.
 function recipeBackTitle(params?: { favouriteId?: string }): string {
-  return params?.favouriteId ? 'Profile' : 'Home';
+  return params?.favouriteId ? 'Favourites' : 'Home';
 }
 
 // Replaces the default header back button so we can show a "<" next to the label on every platform.
@@ -60,6 +60,14 @@ function RootNavigator() {
               headerBackTitle: label,
               headerLeft: () => <RecipeBackButton label={label} />,
             };
+          }}
+        />
+        <Stack.Screen
+          name="favourites"
+          options={{
+            title: 'Favourites',
+            headerBackTitle: 'Profile',
+            headerLeft: () => <RecipeBackButton label="Profile" />,
           }}
         />
       </Stack.Protected>
