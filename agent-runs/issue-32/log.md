@@ -1,0 +1,1 @@
+- plan: 2026-12-20 Claude Code/claude-opus-5-5: new-account set-up flow (basics → diet, Skip on each) via `isNew` from /login and a `needsSetup` Stack.Protected guard
