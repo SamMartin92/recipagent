@@ -104,6 +104,15 @@ const SCREENS = [
       await page.getByText("Vegetarian").first().waitFor();
     },
   },
+  {
+    name: "favourites",
+    reach: async (page, baseUrl) => {
+      // Open Profile, then tap the Favourites button to push the screen.
+      await page.goto(`${baseUrl}/profile`);
+      await page.getByText("Favourites", { exact: true }).click();
+      await page.getByText("Chickpea Shakshuka").waitFor();
+    },
+  },
 ];
 
 // ---------- Command line ----------

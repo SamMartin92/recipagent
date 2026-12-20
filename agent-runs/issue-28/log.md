@@ -1,1 +1,2 @@
 - plan: 2026-12-20 Claude Code/claude-opus-5-5: move favourites list from Profile to a new stack screen `favourites.tsx`, opened by a button above Log out; back labels Profile/Favourites; new screenshot entry
+- implement: 2026-12-20 Claude Code/claude-sonnet-5-5: mobile/src/app/favourites.tsx (new), (tabs)/profile.tsx, _layout.tsx, scripts/screenshots/capture.mjs, AGENTS.md, checks pass, no deviations
