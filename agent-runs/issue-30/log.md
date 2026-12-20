@@ -1,0 +1,1 @@
+- plan: 2026-12-20 Claude Code/claude-opus-5-5: rename Likes and dislikes to "My Tastes", move the input to a new pushed `tastes` screen opened from a Profile button, and reword the Worker prompts to say "tastes"
