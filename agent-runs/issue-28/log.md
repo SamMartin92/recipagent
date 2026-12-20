@@ -1,0 +1,1 @@
+- plan: 2026-12-20 Claude Code/claude-opus-5-5: move favourites list from Profile to a new stack screen `favourites.tsx`, opened by a button above Log out; back labels Profile/Favourites; new screenshot entry
