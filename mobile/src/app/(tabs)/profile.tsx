@@ -10,6 +10,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
 
+import { WebTabBarInset } from "@/constants/theme";
 import { useProfile } from "@/context/profile";
 import { useAuth } from "@/context/auth";
 import { fetchFavourites, type FavouriteSummary } from "@/api/server";
@@ -146,7 +147,7 @@ export default function ProfileScreen() {
 const GREEN = "#2f7d4f";
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#ffffff" },
+  screen: { flex: 1, backgroundColor: "#ffffff", paddingTop: WebTabBarInset },
   content: { paddingHorizontal: 16, paddingBottom: 48 },
   heading: { fontSize: 18, fontWeight: "700", color: "#1a1a1a", marginTop: 24, marginBottom: 4 },
   hint: { fontSize: 14, color: "#666666", marginBottom: 12 },

@@ -1,1 +1,2 @@
 - plan: 2026-12-20 Claude Code/claude-opus-5-5: add shared WebTabBarInset (72 on web) to theme.ts, use it on Home and the Profile screen, which had no top padding and sat under the floating web tab bar
+- implement: 2026-12-20 Claude Sonnet 5.5: mobile/src/constants/theme.ts, mobile/src/app/(tabs)/index.tsx, mobile/src/app/(tabs)/profile.tsx, checks pass, no deviations (removed unused Platform import from index.tsx)

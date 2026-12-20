@@ -74,4 +74,7 @@ export const Home = {
 export const PageMargin = Spacing.four;
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
+
+// Space for the floating tab bar on web (app-tabs.web.tsx), so it doesn't cover screen content.
+export const WebTabBarInset = Platform.OS === "web" ? 72 : 0;
 export const MaxContentWidth = 800;
