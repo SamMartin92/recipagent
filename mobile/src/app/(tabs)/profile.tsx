@@ -13,9 +13,8 @@ import { router, useFocusEffect } from "expo-router";
 import { WebTabBarInset } from "@/constants/theme";
 import { useProfile } from "@/context/profile";
 import { useAuth } from "@/context/auth";
+import { DIETS } from "@/types/profile";
 import { fetchFavourites, type FavouriteSummary } from "@/api/server";
-
-const DIETS = ["Vegetarian", "Vegan", "Pescatarian", "Gluten-free"];
 
 export default function ProfileScreen() {
   const { profile, setProfile } = useProfile();

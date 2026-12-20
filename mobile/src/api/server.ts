@@ -7,13 +7,14 @@ import {
   MOCK_FAVOURITES,
   MOCK_INGREDIENTS,
   MOCK_LOGIN,
+  MOCK_NEW_LOGIN,
   MOCK_PROFILE,
   MOCK_RECIPE,
 } from "./mock";
 
 const SERVER_URL = process.env.EXPO_PUBLIC_SERVER_URL!;
 
-export type LoginResult = { token: string; username: string };
+export type LoginResult = { token: string; username: string; isNew: boolean };
 export type Ingredient = { name: string; useCount: number };
 
 // Called when the server rejects our token (e.g. the server's data was reset).
@@ -46,7 +47,7 @@ async function request<T>(path: string, token: string | null, options: RequestIn
 
 // Creates the account if the username is new. Returns a session token.
 export async function login(username: string, password: string) {
-  if (MOCK) return MOCK_LOGIN;
+  if (MOCK) return username === "newcook" ? MOCK_NEW_LOGIN : MOCK_LOGIN;
   return request<LoginResult>("/login", null, {
     method: "POST",
     body: JSON.stringify({ username, password }),

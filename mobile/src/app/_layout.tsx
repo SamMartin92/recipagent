@@ -1,5 +1,6 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { useEffect } from 'react';
 import { Pressable, Text, useColorScheme } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
@@ -42,14 +43,28 @@ function RecipeBackButton({ label }: { label: string }) {
 }
 
 function RootNavigator() {
-  const { token,loading } = useAuth();
+  const { token, loading, needsSetup } = useAuth();
+  const router = useRouter();
   console.log("auth:", { token, loading });
+
+  // When the guard flips, Expo Router picks the landing screen itself and
+  // it chose "setup/diet", so start set-up on the first step explicitly.
+  useEffect(() => {
+    if (token && needsSetup) router.replace("/setup/basics");
+  }, [token, needsSetup]);
+
   if (loading) {
     return null;
   }
   return (
     <Stack>
-      <Stack.Protected guard={!!token}>
+      {/* Set-up for new accounts. When finishSetup() flips needsSetup to false,
+          Stack.Protected redirects to the first screen that is allowed: Home. */}
+      <Stack.Protected guard={!!token && needsSetup}>
+        <Stack.Screen name="setup/basics" options={{ headerShown: false }} />
+        <Stack.Screen name="setup/diet" options={{ headerShown: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!!token && !needsSetup}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
           name="recipe"

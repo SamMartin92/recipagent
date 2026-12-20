@@ -9,7 +9,7 @@ When someone logs in with a new username (which creates the account), show two s
 
 ## Acceptance criteria
 - [ ] `POST /login` returns `{ token, username, isNew }`; `isNew` is true only when the account was just created.
-- [ ] New account → "basics" screen: short text saying Oil, Salt and Pepper are already there and you can add things you always have; current basics as chips (tap to remove); suggestion chips "Butter", "Garlic", "Rice" (tap to add; hidden once added); a text input + Add; "Next" and "Skip".
+- [ ] New account → "basics" screen: intro text exactly: "Add some basics which are always in your kitchen. Oil, Salt and Pepper are already there."; a second line above the suggestion chips and input, exactly: "Add some more ingredients which are ever present" (from Sam's feedback.md); current basics as chips (tap to remove); suggestion chips "Butter", "Garlic", "Rice" (tap to add; hidden once added); a text input + Add; "Next" and "Skip".
 - [ ] "Next" → "diet" screen: the 4 diet chips (multi-select, same as Profile); "Done" and "Skip".
 - [ ] Skip (either screen) and Done go to Home (tabs). Changes made before skipping are kept (saved via ProfileProvider's debounce).
 - [ ] Existing user login and app restart with a saved token go straight to Home.

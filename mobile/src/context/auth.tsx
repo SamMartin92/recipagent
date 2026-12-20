@@ -12,6 +12,8 @@ type AuthValue = {
   loading: boolean; // true while reading the saved token at startup
   signIn: (username: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  needsSetup: boolean; // true right after an account is created, until set-up is done or skipped
+  finishSetup: () => void;
 };
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -20,6 +22,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [username, setUsername] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  // Deliberately NOT saved to storage: if the app is closed mid set-up, the next
+  // start skips set-up. That's fine because set-up is optional.
+  const [needsSetup, setNeedsSetup] = useState(false);
 
   // On startup: load a saved login, if there is one.
   useEffect(() => {
@@ -36,6 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await setItem("username", result.username);
     setToken(result.token);
     setUsername(result.username);
+    setNeedsSetup(result.isNew);
   }
 
   async function signOut() {
@@ -43,6 +49,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await deleteItem("username");
     setToken(null);
     setUsername(null);
+    setNeedsSetup(false);
+  }
+
+  function finishSetup() {
+    setNeedsSetup(false);
   }
 
   // If the server ever rejects our token, log out, so the login screen appears.
@@ -51,7 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ token, username, loading, signIn, signOut }}>
+    <AuthContext.Provider value={{ token, username, loading, signIn, signOut, needsSetup, finishSetup }}>
       {children}
     </AuthContext.Provider>
   );

@@ -3,7 +3,7 @@
 # Usage: scripts/screenshots.sh <out-dir> [screen...]
 #   scripts/screenshots.sh shots                    # every screen
 #   scripts/screenshots.sh shots recipe profile     # only these two
-# Screens: login, ingredients, suggestions, recipe, recipe-chat, profile
+# Screens: login, ingredients, suggestions, recipe, recipe-chat, profile, setup-basics, setup-diet
 # Needs no .env, server or API key. Never deploy the mock build it makes.
 
 set -euo pipefail

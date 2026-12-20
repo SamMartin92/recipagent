@@ -104,6 +104,26 @@ const SCREENS = [
       await page.getByText("Vegetarian").first().waitFor();
     },
   },
+  {
+    name: "setup-basics",
+    reach: async (page, baseUrl) => {
+      // Clear the saved login and start again at the login screen, then log in
+      // as "newcook": mock mode treats that as a new account.
+      await page.evaluate(() => localStorage.clear());
+      await page.goto(baseUrl);
+      await page.getByPlaceholder("Username").fill("newcook");
+      await page.getByPlaceholder("Password").fill("password123");
+      await page.getByText("Continue").click();
+      await page.getByText("Butter").waitFor();
+    },
+  },
+  {
+    name: "setup-diet",
+    reach: async (page) => {
+      await page.getByText("Next", { exact: true }).click();
+      await page.getByText("Vegan").waitFor();
+    },
+  },
 ];
 
 // ---------- Command line ----------

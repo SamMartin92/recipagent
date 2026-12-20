@@ -40,7 +40,8 @@ phone / web app (mobile/)
 
 ### mobile/ (Expo SDK 58, React Native, TypeScript, Expo Router)
 - **Screens** in `src/app/`:
-  - `_layout.tsx`: ThemeProvider → AnimatedSplashOverlay → AuthProvider → ProfileProvider → RootNavigator. Uses `Stack.Protected` guards: logged out shows only `login`; logged in shows `(tabs)` and `recipe`.
+  - `_layout.tsx`: ThemeProvider → AnimatedSplashOverlay → AuthProvider → ProfileProvider → RootNavigator. Uses `Stack.Protected` guards: logged out shows only `login`; a just-created account (`needsSetup`) shows only `setup/basics` and `setup/diet`; otherwise logged in shows `(tabs)` and `recipe`.
+  - `setup/basics.tsx`, `setup/diet.tsx`: optional set-up after sign-up; each has Skip.
   - `(tabs)/index.tsx`: Ingredients.
   - `(tabs)/profile.tsx`: Profile.
   - `recipe.tsx`: params `suggestion`, `ingredients` or `favouriteId`.
@@ -58,7 +59,7 @@ phone / web app (mobile/)
 - **Platform-specific files**: `app-tabs.tsx` (native tabs) and `app-tabs.web.tsx` (web tabs). Keep both in sync when adding or renaming tabs.
 - **Env** (`mobile/.env`, git-ignored): `EXPO_PUBLIC_PROXY_URL`, `EXPO_PUBLIC_SERVER_URL`. These values are public; never put secrets in them.
 - **Mock mode** (`EXPO_PUBLIC_MOCK=1`): every function in `src/api/` returns fixed sample data from `src/api/mock.ts` and never calls the network. Set it on the command line only, never in `.env`. When you add or change an API function, add its mock branch too.
-- **Screenshots**: `scripts/screenshots.sh <out-dir> [screen...]` builds the web app in mock mode and saves iPhone-size PNGs with Playwright (headless; works on a Mac and in GitHub Actions). Name only the screens a change affects: `login`, `ingredients`, `suggestions`, `recipe`, `recipe-chat`, `profile`. With no names it saves all of them. A new screen or tab needs a new entry in `scripts/screenshots/capture.mjs`.
+- **Screenshots**: `scripts/screenshots.sh <out-dir> [screen...]` builds the web app in mock mode and saves iPhone-size PNGs with Playwright (headless; works on a Mac and in GitHub Actions). Name only the screens a change affects: `login`, `ingredients`, `suggestions`, `recipe`, `recipe-chat`, `profile`, `setup-basics`, `setup-diet`. With no names it saves all of them. A new screen or tab needs a new entry in `scripts/screenshots/capture.mjs`.
 - **Icons**:
   - `assets/images/` holds icon, android-icon-foreground, android-icon-monochrome, splash-icon and favicon.
   - `public/apple-touch-icon.png` is for iPhone "Add to Home Screen".
