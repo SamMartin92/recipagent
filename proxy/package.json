@@ -15,5 +15,8 @@
     "typescript": "^5.5.2",
     "vitest": "~4.1.0",
     "wrangler": "^4.147.0"
+  },
+  "dependencies": {
+    "eventsource-parser": "^4.1.4"
   }
 }
