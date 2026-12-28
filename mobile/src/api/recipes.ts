@@ -1,6 +1,8 @@
+import { fetch as streamingFetch } from "expo/fetch";
+
 import { Recipe, Suggestion, ChatMessage } from "../types/recipe";
 import type { Profile } from "../types/profile";
-import { MOCK, MOCK_CHAT_REPLY, MOCK_RECIPE, MOCK_SUGGESTIONS } from "./mock";
+import { MOCK, MOCK_RECIPE, MOCK_SUGGESTIONS, mockChatStream } from "./mock";
 
 // App talk to Cloudfare worker here. Cloudfare calls Anthropic API to get recipes.
 const PROXY_URL = process.env.EXPO_PUBLIC_PROXY_URL!;
@@ -51,22 +53,41 @@ export async function getRecipe(token: string, suggestion: Suggestion, ingredien
   return data.recipe;
 }
 
+// Calls onText with each new piece of the reply as it arrives.
 export async function sendChat(
   token: string,
   recipe: Recipe,
   ingredients: string[],
   profile: Profile,
-  messages: ChatMessage[]
-): Promise<string> {
-  if (MOCK) return MOCK_CHAT_REPLY;
-  const response = await fetch(`${PROXY_URL}/chat`, {
+  messages: ChatMessage[],
+  onText: (text: string) => void,
+  signal: AbortSignal // lets the caller cancel the request, e.g. on log out
+): Promise<void> {
+  if (MOCK) return mockChatStream(onText, signal);
+  // Expo's fetch, because React Native's own can't read a reply bit by bit.
+  const response = await streamingFetch(`${PROXY_URL}/chat`, {
     method: "POST",
     headers: headers(token),
-    body: JSON.stringify({ recipe, ingredients, ...profileFields(profile), messages }),
+    body: JSON.stringify({ recipe, ingredients, ...profileFields(profile), messages, stream: true }),
+    signal,
   });
   if (!response.ok) {
     throw new Error(`Proxy error ${response.status}: ${await response.text()}`);
   }
-  const data = (await response.json()) as { message: string };
-  return data.message;
+  if (!response.body) throw new Error("The reply was empty");
+  await readText(response.body, onText);
+}
+
+// Reads a stream of bytes and hands on the text.
+async function readText(body: ReadableStream<Uint8Array>, onText: (text: string) => void) {
+  const reader = body.getReader();
+  // One decoder with { stream: true } remembers half a character (an emoji is
+  // several bytes) until the rest arrives in the next chunk.
+  const decoder = new TextDecoder();
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) return;
+    const text = decoder.decode(value, { stream: true });
+    if (text) onText(text);
+  }
 }

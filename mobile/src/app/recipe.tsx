@@ -4,6 +4,8 @@ import type { ComponentRef } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
   Platform,
   Pressable,
   ScrollView,
@@ -13,9 +15,10 @@ import {
   View,
 } from "react-native";
 
-import { getRecipe, sendChat } from "@/api/recipes";
+import { getRecipe } from "@/api/recipes";
 import { addFavourite, deleteFavourite, fetchFavourite } from "@/api/server";
-import type { ChatMessage, Recipe, Suggestion } from "@/types/recipe";
+import type { Suggestion } from "@/types/recipe";
+import { useChats } from "@/context/chats";
 import { useProfile } from "@/context/profile";
 import { useAuth } from "@/context/auth";
 import { notify } from "@/lib/notify";
@@ -26,34 +29,47 @@ export default function RecipeScreen() {
   const params = useLocalSearchParams<{ suggestion: string; ingredients: string; favouriteId?: string; maxPots?: string; oven?: string; chopping?: string }>();
   const { token }= useAuth();
   const { profile } = useProfile();
-  // Lazy initial state: the function runs once, on the first render. For a
-  // suggestion the ingredients are already in the params, so no effect needed.
-  const [ingredients, setIngredients] = useState<string[]>(() =>
-    params.ingredients ? (JSON.parse(params.ingredients) as string[]) : []
+  const { sessions, openSession, setSavedId, keyForFavourite, sendMessage } = useChats();
+
+  // Which session this screen shows. Lazy initial state: the function runs
+  // once, on the first render, so the key never changes while the screen is open.
+  // The diet and basics are part of it: changing them must give a new recipe.
+  const [sessionKey] = useState(() =>
+    params.favouriteId
+      ? keyForFavourite(Number(params.favouriteId))
+      : JSON.stringify([
+          params.suggestion,
+          params.ingredients,
+          params.maxPots,
+          params.oven,
+          params.chopping,
+          profile.basics,
+          profile.diets,
+        ])
   );
-  const [savedId, setSavedId] = useState<number | null>(null);
+  // Undefined until the recipe has loaded.
+  const session = sessions[sessionKey];
+  const exists = session !== undefined;
+  const recipe = session?.recipe;
+  const ingredients = session?.ingredients ?? [];
+  const savedId = session?.savedId ?? null;
+  const messages = session?.messages ?? [];
+  const sending = session?.sending ?? false;
 
-  const [recipe, setRecipe] = useState<Recipe | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-
-  // Chat state
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
-  const [sending, setSending] = useState(false);
   const scrollViewRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  // A ref, not state: scrolling updates it often and nothing needs a re-render.
+  const nearBottom = useRef(true);
 
 
   useEffect(() => {
-    if (!token) return;
+    if (!token || exists) return; // already loaded: no second LLM call
     // Opened from Favourites: load the saved copy, no LLM call needed.
     if (params.favouriteId) {
-      if (!token) return;
       fetchFavourite(token, Number(params.favouriteId))
         .then((fav) => {
-          setRecipe(fav.recipe);
-          setIngredients(fav.ingredients);
-          setSavedId(fav.id);
+          openSession(sessionKey, { recipe: fav.recipe, ingredients: fav.ingredients, savedId: fav.id });
         })
         .catch((err) => setError(String(err)));
       return;
@@ -63,32 +79,32 @@ export default function RecipeScreen() {
     const suggestion = JSON.parse(params.suggestion!) as Suggestion;
     const list = JSON.parse(params.ingredients!) as string[];
     getRecipe(token, suggestion, list, profile, Number(params.maxPots ?? 3), params.oven !== "0", Number(params.chopping ?? 4))
-      .then(setRecipe)
+      .then((loaded) => openSession(sessionKey, { recipe: loaded, ingredients: list, savedId: null }))
       .catch((err) => setError(String(err)));
     // `profile` is deliberately left out: editing the profile must not
     // regenerate (and replace) the recipe on screen.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params.favouriteId, params.suggestion, params.ingredients, params.maxPots, params.oven, params.chopping, token]);
+  }, [params.favouriteId, params.suggestion, params.ingredients, params.maxPots, params.oven, params.chopping, token, exists]);
 
-  async function send() {
-    if (!token) return;
+  function send() {
     const text = input.trim();
     if (!text || !recipe || sending) return;
-
-    // The LLM remembers nothing, so we send the whole chat every time.
-    const history: ChatMessage[] = [...messages, { role: "user", content: text }];
-    setMessages(history);
     setInput("");
-    setSending(true);
+    nearBottom.current = true; // jump down to follow the new reply
+    sendMessage(sessionKey, text);
+  }
 
-    try {
-      const reply = await sendChat(token, recipe, ingredients, profile, history);
-      setMessages([...history, { role: "assistant", content: reply }]);
-    } catch (err) {
-      setMessages([...history, { role: "assistant", content: `Sorry, something went wrong: ${err}` }]);
-    } finally {
-      setSending(false);
-    }
+  // Remembers whether the user is at (or within 80px of) the end.
+  function trackScrollPosition({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) {
+    const { contentOffset, contentSize, layoutMeasurement } = nativeEvent;
+    nearBottom.current = contentSize.height - layoutMeasurement.height - contentOffset.y <= 80;
+  }
+
+  // Follows new content, unless the user has scrolled up to read something.
+  function followNewContent() {
+    if (!nearBottom.current) return;
+    // No animation during a reply: overlapping animations stutter.
+    scrollViewRef.current?.scrollToEnd({ animated: !sending });
   }
 
   async function toggleFavourite() {
@@ -96,10 +112,10 @@ export default function RecipeScreen() {
     try {
       if (savedId) {
         await deleteFavourite(token, savedId);
-        setSavedId(null);
+        setSavedId(sessionKey, null);
       } else {
         const { id } = await addFavourite(token, recipe, ingredients);
-        setSavedId(id);
+        setSavedId(sessionKey, id);
       }
     } catch (err) {
       notify("Couldn't update favourites", String(err));
@@ -133,7 +149,9 @@ export default function RecipeScreen() {
         ref={scrollViewRef}
         contentContainerStyle={styles.screen}
         keyboardShouldPersistTaps="handled"
-        onContentSizeChange={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
+        onScroll={trackScrollPosition}
+        scrollEventThrottle={16} // report the position about once per frame
+        onContentSizeChange={followNewContent}
       >
         <Text style={styles.title}>{recipe.title}</Text>
         <Text style={styles.meta}>
@@ -164,7 +182,8 @@ export default function RecipeScreen() {
             <Text style={m.role === "user" ? styles.userText : styles.body}>{m.content}</Text>
           </View>
         ))}
-        {sending && <ActivityIndicator style={styles.typing} />}
+        {/* Spinner only until the first text of the reply arrives. */}
+        {sending && messages.at(-1)?.role === "user" && <ActivityIndicator style={styles.typing} />}
       </ScrollView>
 
       <View style={styles.inputRow}>

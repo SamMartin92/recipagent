@@ -91,8 +91,21 @@ const SCREENS = [
     reach: async (page) => {
       await page.getByPlaceholder("Ask or tweak").fill("Make it serve 4");
       await page.getByText("Send", { exact: true }).click();
-      // The app scrolls down to the new reply; wait for that to finish.
-      await waitUntilStill(page.getByText("if you have chilli flakes", { exact: false }));
+      // The reply streams in: wait for its last words, then for the scrolling.
+      await waitUntilStill(page.getByText("works well.", { exact: false }));
+    },
+  },
+  {
+    name: "recipe-chat-resumed",
+    reach: async (page) => {
+      // Send a second message and leave while the reply is still being written.
+      await page.getByPlaceholder("Ask or tweak").fill("Can I add chilli?");
+      await page.getByText("Send", { exact: true }).click();
+      await page.getByText("Yes, you can", { exact: false }).nth(1).waitFor();
+      await page.getByLabel("Back to Home").click();
+      // Reopen the same suggestion: the whole chat should still be there.
+      await page.getByText("Spinach and Feta Omelette").first().click();
+      await waitUntilStill(page.getByText("works well.", { exact: false }).nth(1));
     },
   },
   {

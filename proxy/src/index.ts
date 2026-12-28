@@ -10,6 +10,8 @@
  *
  * Learn more at https://developers.cloudflare.com/workers/
  */
+import { EventSourceParserStream, type EventSourceMessage } from "eventsource-parser/stream";
+
 const MODEL = "claude-haiku-4-5";
 const DEFAULT_BASICS = ["oil", "salt", "pepper"];
 const CORS_HEADERS = {
@@ -68,6 +70,7 @@ type ChatRequest = {
   messages: ChatMessage[];  // the whole chat so far, ending with the user's new message
   diets?: string[];
   notes?: string;
+  stream?: boolean; // optional; older app builds don't send it and get { message }
 };
 
 
@@ -316,7 +319,7 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
 
   const basics = body.basics ?? DEFAULT_BASICS;
 
-  const data = await callLLM(env, {
+  const llmBody = {
     model: MODEL,
     max_tokens: 2048,
     system:
@@ -325,8 +328,11 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
       `${profileLines(basics, body.diets, body.notes)}\n\n` +
       `Recipe (for reference only; never reply in JSON):\n${JSON.stringify(body.recipe)}`,
     messages: body.messages,
-  });
+  };
 
+  if (body.stream === true) return streamChat(env, llmBody);
+
+  const data = await callLLM(env, llmBody);
   const message = data.content?.find((block: any) => block.type === "text")?.text;
   if (typeof message !== "string") {
     return new Response("Model returned no reply", { status: 502 });
@@ -346,7 +352,59 @@ async function isLoggedIn(env: Env, auth: string | null): Promise<boolean> {
   }
 }
 
+// Answers with the reply as plain text, sent piece by piece as the LLM writes it.
+async function streamChat(env: Env, llmBody: object): Promise<Response> {
+  const upstream = await postToAnthropic(env, { ...llmBody, stream: true });
+
+  // Each pipeThrough is one conversion step:
+  // bytes -> text -> events -> reply text -> bytes.
+  const text = upstream.body!
+    .pipeThrough(new TextDecoderStream())
+    .pipeThrough(new EventSourceParserStream())
+    .pipeThrough(replyTextStream())
+    .pipeThrough(new TextEncoderStream());
+
+  return new Response(text, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      // These two discourage anything in between from holding the text back.
+      "Cache-Control": "no-cache, no-transform",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
+
+// Picks the reply's text out of Anthropic's events. It fails on a broken or
+// cut-off reply, so half an answer never looks like a whole one.
+function replyTextStream(): TransformStream<EventSourceMessage, string> {
+  let stopped = false;
+  let wroteText = false;
+  return new TransformStream<EventSourceMessage, string>({
+    transform(message, controller) {
+      const event = JSON.parse(message.data);
+      if (event.type === "error") {
+        throw new Error(`Anthropic stream: ${event.error?.message ?? "unknown error"}`);
+      }
+      if (event.type === "message_stop") stopped = true;
+      if (event.type === "content_block_delta" && event.delta?.type === "text_delta") {
+        wroteText = true;
+        controller.enqueue(event.delta.text);
+      }
+    },
+    // Runs once, after the last event.
+    flush() {
+      if (!stopped || !wroteText) throw new Error("Anthropic stream ended early");
+    },
+  });
+}
+
 async function callLLM(env: Env, body: object): Promise<any> {
+  const response = await postToAnthropic(env, body);
+  return response.json();
+}
+
+// Sends one request to Anthropic and fails on an error status.
+async function postToAnthropic(env: Env, body: object): Promise<Response> {
   const response = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
@@ -360,5 +418,5 @@ async function callLLM(env: Env, body: object): Promise<any> {
   if (!response.ok) {
     throw new Error(`Anthropic ${response.status}: ${await response.text()}`);
   }
-  return response.json();
+  return response;
 }
