@@ -1,7 +1,8 @@
 # Stream chat replies, and keep them going when you change screen
 Slug: issue-42
 Source: issue #42
-Implementer effort: high
+Implementer effort: medium
+Sam's notes (2026-12-28): medium effort; do not use Haiku for agent work (the app's model stays `claude-haiku-4-5`).
 UI change: yes
 
 ## Goal
@@ -19,7 +20,7 @@ Chat replies appear bit by bit as the LLM writes them. If you leave the recipe s
 ## Steps
 Design: the Worker turns Anthropic's event stream into plain text, so the app only has to read text. Chats move from the recipe screen's `useState` (destroyed when the screen closes) into a context above the navigator (lives as long as the app).
 
-1. `proxy/`: run `npm install eventsource-parser`. Why: network chunks can split an event in half, and this small library handles that. Check its README for the `eventsource-parser/stream` export.
+1. `proxy/`: run `npm install eventsource-parser` and commit `package.json` and `package-lock.json`. (Sam noted it was run in the root; that install is not in the repo, so `proxy/` still needs it.) Why: network chunks can split an event in half, and this small library handles that. Check its README for the `eventsource-parser/stream` export.
 2. `proxy/src/index.ts`:
    - Add `stream?: boolean` to `ChatRequest`. Split `callLLM` into `postToAnthropic(env, body): Promise<Response>` (fetch and `!ok` error) and `callLLM` (calls it, returns `.json()`).
    - In `handleChat`, build the LLM body once. If `body.stream === true`, return `streamChat(env, llmBody)`; otherwise keep today's code. Don't change the prompt.
