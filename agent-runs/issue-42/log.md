@@ -1,0 +1,1 @@
+- plan: 2026-12-28 Claude Code/claude-opus-5-6: stream /chat as plain text (opt-in flag) and move recipe chats into a context above the navigator so replies survive screen changes; Expo, Cloudflare and npm lookups were blocked, so the implementer must check those APIs
