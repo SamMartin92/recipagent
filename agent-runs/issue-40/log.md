@@ -1,0 +1,1 @@
+- plan: 2026-12-28 Claude Code/claude-opus-5-6: new-account set-up flow (basics → diet, both skippable) via `isNew` from /login and a `needsSetup` guard; reuses lessons from the unmerged issue-32 branch
