@@ -13,8 +13,7 @@ import { router } from "expo-router";
 import { WebTabBarInset } from "@/constants/theme";
 import { useProfile } from "@/context/profile";
 import { useAuth } from "@/context/auth";
-
-const DIETS = ["Vegetarian", "Vegan", "Pescatarian", "Gluten-free"];
+import { DIETS } from "@/types/profile";
 
 export default function ProfileScreen() {
   const { profile, setProfile } = useProfile();

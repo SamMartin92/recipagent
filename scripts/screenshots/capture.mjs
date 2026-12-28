@@ -122,6 +122,35 @@ const SCREENS = [
       await page.getByPlaceholder("Add your tastes here", { exact: false }).waitFor();
     },
   },
+  // The set-up screens change who is logged in, so they stay at the end.
+  {
+    name: "setup-basics",
+    reach: async (page, baseUrl) => {
+      // Forget the saved login, then log in as "newcook": mock mode treats
+      // that as a new account.
+      await page.evaluate(() => localStorage.clear());
+      await page.goto(baseUrl);
+      await page.getByPlaceholder("Username").fill("newcook");
+      await page.getByPlaceholder("Password").fill("password123");
+      await page.getByText("Continue").click();
+      await page.getByText("Butter", { exact: true }).waitFor();
+    },
+  },
+  {
+    name: "setup-diet",
+    reach: async (page) => {
+      await page.getByText("Next", { exact: true }).click();
+      await page.getByText("Vegan", { exact: true }).waitFor();
+    },
+  },
+  {
+    name: "setup-done",
+    reach: async (page) => {
+      // Seeing an ingredient proves that set-up ends on Home.
+      await page.getByText("Done", { exact: true }).click();
+      await page.getByText("Eggs").first().waitFor();
+    },
+  },
 ];
 
 // ---------- Command line ----------

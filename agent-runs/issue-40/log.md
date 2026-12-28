@@ -1,1 +1,2 @@
 - plan: 2026-12-28 Claude Code/claude-opus-5-6: new-account set-up flow (basics → diet, both skippable) via `isNew` from /login and a `needsSetup` guard; reuses lessons from the unmerged issue-32 branch
+- implement: 2026-12-28 Claude Code/claude-sonnet-5-6: server/src/index.ts, mobile/src/{api/mock.ts,api/server.ts,types/profile.ts,context/auth.tsx,app/_layout.tsx,app/(tabs)/profile.tsx,app/setup/basics.tsx,app/setup/diet.tsx}, scripts/screenshots.sh, scripts/screenshots/capture.mjs, AGENTS.md, checks pass, no deviations

@@ -10,3 +10,9 @@ export const DEFAULT_PROFILE: Profile = {
   diets: [],
   notes: "",
 };
+
+// Shared by the Profile screen and the new-account set-up screens.
+export const DIETS = ["Vegetarian", "Vegan", "Pescatarian", "Gluten-free"];
+
+// One-tap suggestions on the set-up basics screen.
+export const SUGGESTED_BASICS = ["Butter", "Garlic", "Rice"];
