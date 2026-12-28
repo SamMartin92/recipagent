@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import {
   Pressable,
   ScrollView,
@@ -8,29 +8,17 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router, useFocusEffect } from "expo-router";
+import { router } from "expo-router";
 
+import { WebTabBarInset } from "@/constants/theme";
 import { useProfile } from "@/context/profile";
 import { useAuth } from "@/context/auth";
-import { fetchFavourites, type FavouriteSummary } from "@/api/server";
-
-const DIETS = ["Vegetarian", "Vegan", "Pescatarian", "Gluten-free"];
+import { DIETS } from "@/types/profile";
 
 export default function ProfileScreen() {
   const { profile, setProfile } = useProfile();
   const [newBasic, setNewBasic] = useState("");
-  const { username, token, signOut } = useAuth();
-  const [favourites, setFavourites] = useState<FavouriteSummary[]>([]);
-
-  // Reload every time this tab is shown, so newly saved recipes appear.
-  useFocusEffect(
-    useCallback(() => {
-      if (!token) return;
-      fetchFavourites(token)
-        .then(setFavourites)
-        .catch((err) => console.log("Couldn't load favourites:", err));
-    }, [token])
-  );
+  const { username, signOut } = useAuth();
 
   function addBasic() {
     const name = newBasic.trim();
@@ -53,10 +41,6 @@ export default function ProfileScreen() {
         ? prev.diets.filter((d) => d !== name)
         : [...prev.diets, name],
     }));
-  }
-
-  function setNotes(notes: string) {
-    setProfile((prev) => ({ ...prev, notes }));
   }
 
   return (
@@ -104,40 +88,23 @@ export default function ProfileScreen() {
           })}
         </View>
 
-        {/* Likes and dislikes */}
-        <Text style={styles.heading}>Likes and dislikes</Text>
-        <TextInput
-          style={[styles.input, styles.notes]}
-          placeholder="e.g. Don't like spicy food. Avoid processed ingredients."
-          placeholderTextColor="#8a8a8a"
-          value={profile.notes}
-          onChangeText={setNotes}
-          multiline
-          maxLength={500}
-          textAlignVertical="top"
-        />
-        <Text style={{ fontSize: 12, color: "#666666", marginTop: 4 }}>{profile.notes.length}/500</Text>
+        {/* My Tastes: the text box lives on its own screen */}
+        <Pressable
+          style={styles.tastesButton}
+          accessibilityRole="button"
+          onPress={() => router.push("/tastes")}
+        >
+          <Text style={styles.heading}>My Tastes</Text>
+          <Text>›</Text>
+        </Pressable>
+
+        <Pressable style={styles.favouritesButton} onPress={() => router.push("/favourites")}>
+          <Text style={styles.favouritesButtonText}>Favourites</Text>
+        </Pressable>
 
         <Pressable style={styles.signOutButton} onPress={signOut}>
           <Text style={styles.signOutButtonText}>Log out ({username})</Text>
         </Pressable>
-
-        <Text style={styles.heading}>Favourites</Text>
-        {favourites.length === 0 ? (
-          <Text style={styles.hint}>Save a recipe to see it here.</Text>
-        ) : (
-          favourites.map((f) => (
-            <Pressable
-              key={f.id}
-              style={styles.favourite}
-              onPress={() => router.push({ pathname: "/recipe", params: { favouriteId: String(f.id) } })}
-            >
-              <Text style={styles.favouriteTitle}>{f.title}</Text>
-              <Text style={styles.favouriteMeta}>{f.minutes} min</Text>
-            </Pressable>
-          ))
-        )}
-
       </ScrollView>
     </SafeAreaView>
   );
@@ -146,7 +113,7 @@ export default function ProfileScreen() {
 const GREEN = "#2f7d4f";
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#ffffff" },
+  screen: { flex: 1, backgroundColor: "#ffffff", paddingTop: WebTabBarInset },
   content: { paddingHorizontal: 16, paddingBottom: 48 },
   heading: { fontSize: 18, fontWeight: "700", color: "#1a1a1a", marginTop: 24, marginBottom: 4 },
   hint: { fontSize: 14, color: "#666666", marginBottom: 12 },
@@ -175,10 +142,16 @@ const styles = StyleSheet.create({
   },
   addButton: { justifyContent: "center", paddingHorizontal: 16, borderRadius: 10, backgroundColor: "#1a1a1a" },
   addButtonText: { color: "#ffffff", fontWeight: "600" },
-  signOutButton: { alignSelf: "flex-start", marginTop: 24, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 10, backgroundColor: "#b00020" },
+  favouritesButton: { alignSelf: "flex-start", marginTop: 24, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 10, backgroundColor: "#1a1a1a" },
+  favouritesButtonText: { color: "#ffffff", fontWeight: "600" },
+  signOutButton: { alignSelf: "flex-start", marginTop: 12, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 10, backgroundColor: "#b00020" },
   signOutButtonText: { color: "#ffffff", fontWeight: "600" },
-  notes: { minHeight: 120, marginTop: 8 },
-  favourite: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#eeeeee" },
-  favouriteTitle: { fontSize: 16, fontWeight: "600", color: "#1a1a1a" },
-  favouriteMeta: { fontSize: 13, color: GREEN, marginTop: 2 },
+  tastesButton: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    borderBottomWidth: 1,
+    borderBottomColor: "#eeeeee",
+    paddingBottom: 8,
+  },
 });

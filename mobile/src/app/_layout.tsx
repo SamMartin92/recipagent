@@ -1,5 +1,6 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { useEffect } from 'react';
 import { Pressable, Text, useColorScheme } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
@@ -26,9 +27,9 @@ export default function RootLayout() {
 
 
 // By default the back label is the previous route's name, which for the tab group is "(tabs)".
-// Profile pushes Recipe with `favouriteId`; Home pushes it with `suggestion`/`ingredients`.
+// Favourites pushes Recipe with `favouriteId`; Home pushes it with `suggestion`/`ingredients`.
 function recipeBackTitle(params?: { favouriteId?: string }): string {
-  return params?.favouriteId ? 'Profile' : 'Home';
+  return params?.favouriteId ? 'Favourites' : 'Home';
 }
 
 // Replaces the default header back button so we can show a "<" next to the label on every platform.
@@ -42,14 +43,30 @@ function RecipeBackButton({ label }: { label: string }) {
 }
 
 function RootNavigator() {
-  const { token,loading } = useAuth();
+  const { token, loading, needsSetup } = useAuth();
+  const router = useRouter();
   console.log("auth:", { token, loading });
+
+  // When a guard flips, Expo Router picks the landing screen itself, and it
+  // once chose "setup/diet". So we open the first set-up step explicitly.
+  // This hook sits above the early return because React needs every hook to
+  // run, in the same order, on every render.
+  useEffect(() => {
+    if (token && needsSetup) router.replace("/setup/basics");
+  }, [token, needsSetup, router]);
+
   if (loading) {
     return null;
   }
   return (
     <Stack>
-      <Stack.Protected guard={!!token}>
+      {/* Set-up for new accounts. finishSetup() flips the guards, and the
+          router then moves to an allowed screen: Home. */}
+      <Stack.Protected guard={!!token && needsSetup}>
+        <Stack.Screen name="setup/basics" options={{ headerShown: false }} />
+        <Stack.Screen name="setup/diet" options={{ headerShown: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!!token && !needsSetup}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
           name="recipe"
@@ -60,6 +77,22 @@ function RootNavigator() {
               headerBackTitle: label,
               headerLeft: () => <RecipeBackButton label={label} />,
             };
+          }}
+        />
+        <Stack.Screen
+          name="favourites"
+          options={{
+            title: 'Favourites',
+            headerBackTitle: 'Profile',
+            headerLeft: () => <RecipeBackButton label="Profile" />,
+          }}
+        />
+        <Stack.Screen
+          name="tastes"
+          options={{
+            title: 'My Tastes',
+            headerBackTitle: 'Profile',
+            headerLeft: () => <RecipeBackButton label="Profile" />,
           }}
         />
       </Stack.Protected>

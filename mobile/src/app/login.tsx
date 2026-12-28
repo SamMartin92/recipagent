@@ -90,7 +90,15 @@ const GREEN = "#2f7d4f";
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#ffffff" },
-  content: { flex: 1, justifyContent: "center", paddingHorizontal: 24 },
+  // maxWidth stops the form stretching on wide screens; phones are narrower, so they're unaffected.
+  content: {
+    flex: 1,
+    justifyContent: "center",
+    paddingHorizontal: 24,
+    width: "100%",
+    maxWidth: 448,
+    alignSelf: "center",
+  },
   title: { fontSize: 28, fontWeight: "700", color: "#1a1a1a" },
   subtitle: { fontSize: 16, color: "#666666", marginTop: 8, marginBottom: 24 },
   input: {

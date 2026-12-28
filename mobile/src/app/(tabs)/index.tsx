@@ -2,7 +2,6 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -20,7 +19,7 @@ import { Suggestion } from "@/types/recipe";
 import { useProfile } from "@/context/profile";
 import { useAuth } from "@/context/auth";
 import { notify } from "@/lib/notify";
-import { Home, PageMargin } from "@/constants/theme";
+import { Home, PageMargin, WebTabBarInset } from "@/constants/theme";
 
 const MIN_POTS = 1;
 const MAX_POTS = 5;
@@ -291,7 +290,7 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: Home.background,
-    paddingTop: Platform.OS === "web" ? 72 : 0,
+    paddingTop: WebTabBarInset,
   },
   suggestionsScreen: { paddingHorizontal: PageMargin },
   content: { paddingHorizontal: PageMargin, paddingBottom: 24, gap: 12 },

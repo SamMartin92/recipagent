@@ -86,7 +86,7 @@ Each description is one short sentence. "minutes" is the total time to make it.
 If a pots/pans limit is given, it is a strict maximum: never use more pots, pans or trays than that.
 If the user says they have no oven, that is strict: never use an oven.
 If a chopping level is given, respect it: 1 = minimal chopping (at most one quick cut, prefer whole, torn, grated or ready-to-use ingredients), 2 = light chopping (a few simple cuts), 3 = moderate chopping. Without a level there is no limit.
-Strictly respect user's dietary restrictions and consider their likes and dislikes. Never suggest a meal that violates those.`;
+Strictly respect user's dietary restrictions and consider their tastes (foods they like or avoid). Never suggest a meal that violates those.`;
 
 const RECIPE_PROMPT = `You write clear home-cooking recipes.
 Strict rule: each meal may ONLY use ingredients from the two lists given (ingredients I have, and basics).
@@ -98,7 +98,7 @@ Give each ingredient with an amount. Keep steps short, one action each, in order
 If a pots/pans limit is given, it is a strict maximum: never use more pots, pans or trays than that.
 If the user says they have no oven, that is strict: never use an oven.
 If a chopping level is given, respect it: 1 = minimal chopping (at most one quick cut, prefer whole, torn, grated or ready-to-use ingredients), 2 = light chopping (a few simple cuts), 3 = moderate chopping. Without a level there is no limit.
-Strictly respect user's dietary restrictions and consider their likes and dislikes. Never suggest a meal that violates those`;
+Strictly respect user's dietary restrictions and consider their tastes (foods they like or avoid). Never suggest a meal that violates those`;
 
 const CHAT_PROMPT = `You are a cooking assistant chatting with a home cook about the recipe below.
 Chat naturally and briefly, no preamble. Always reply in plain conversational sentences, never JSON.
@@ -107,7 +107,7 @@ Prefer what the cook has (their ingredients and basics).
 If what they ask needs something extra, don't refuse or ask whether they have it: answer directly,
 naming the extra ingredient, e.g. "If you have chilli flakes, add a pinch to the eggs in step 2."
 If they ask for a change, write out the revised steps.
-Strictly respect user's dietary restrictions and consider their likes and dislikes. Never suggest a meal that violates those`;
+Strictly respect user's dietary restrictions and consider their tastes (foods they like or avoid). Never suggest a meal that violates those`;
 
 // ---------- tools ----------
 // A "tool" with a strict schema. We force Claude to call it, so its answer
@@ -197,7 +197,7 @@ export default {
 function profileLines(basics: string[], diets?: string[], notes?: string): string {
   const lines = [`Basics always available: ${basics.join(", ")}.`];
   if (diets?.length) lines.push(`Diet, must be followed strictly: ${diets.join(", ")}.`);
-  if (notes?.trim()) lines.push(`Likes and dislikes: ${notes.trim().slice(0, 500)}`);
+  if (notes?.trim()) lines.push(`Tastes: ${notes.trim().slice(0, 500)}`);
   return lines.join("\n");
 }
 

@@ -1,0 +1,2 @@
+- plan: 2026-12-28 Claude Code/claude-opus-5-6: cap the login form at 448px (400px inputs) and centre it, via the `content` style in login.tsx
+- implement: 2026-12-28 Claude Code/claude-sonnet-5-6: mobile/src/app/login.tsx, checks pass, phone screenshot checked; 1280px screenshot not taken (command needed approval in headless run), check by hand
