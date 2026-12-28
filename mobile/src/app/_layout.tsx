@@ -5,6 +5,7 @@ import { Pressable, Text, useColorScheme } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { AuthProvider, useAuth } from '@/context/auth';
+import { ChatsProvider } from "@/context/chats";
 import { ProfileProvider } from "@/context/profile";
 
 SplashScreen.preventAutoHideAsync();
@@ -17,7 +18,9 @@ export default function RootLayout() {
       <AnimatedSplashOverlay />
       <AuthProvider>
       <ProfileProvider>
-       <RootNavigator />
+       <ChatsProvider>
+         <RootNavigator />
+       </ChatsProvider>
       </ProfileProvider>
       </AuthProvider>
     </ThemeProvider>

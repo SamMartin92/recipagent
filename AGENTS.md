@@ -40,7 +40,7 @@ phone / web app (mobile/)
 
 ### mobile/ (Expo SDK 58, React Native, TypeScript, Expo Router)
 - **Screens** in `src/app/`:
-  - `_layout.tsx`: ThemeProvider → AnimatedSplashOverlay → AuthProvider → ProfileProvider → RootNavigator. Uses `Stack.Protected` guards: logged out shows only `login`; a just-created account shows only `setup/basics` and `setup/diet` until set-up is finished or skipped; otherwise logged in shows `(tabs)`, `recipe`, `favourites` and `tastes`.
+  - `_layout.tsx`: ThemeProvider → AnimatedSplashOverlay → AuthProvider → ProfileProvider → ChatsProvider → RootNavigator. Uses `Stack.Protected` guards: logged out shows only `login`; a just-created account shows only `setup/basics` and `setup/diet` until set-up is finished or skipped; otherwise logged in shows `(tabs)`, `recipe`, `favourites` and `tastes`.
   - `(tabs)/index.tsx`: Ingredients.
   - `(tabs)/profile.tsx`: Profile.
   - `favourites.tsx`: the saved recipes list, pushed from Profile.
@@ -51,6 +51,7 @@ phone / web app (mobile/)
 - **Context**:
   - `src/context/auth.tsx`: token, username, `signIn`, `signOut`, `needsSetup`, `finishSetup`. On any 401 it logs out automatically via `setOnUnauthorized`.
   - `src/context/profile.tsx`: loads the profile per token and saves it with a 1s debounce.
+  - `src/context/chats.tsx`: each open recipe and its chat, kept in memory so replies continue when the recipe screen closes. Cleared, and replies stopped, on log out.
 - **API**:
   - `src/api/server.ts`: the PC server (profile, ingredients, favourites, login). Uses the `request<T>()` helper.
   - `src/api/recipes.ts`: the Worker (`getSuggestions`, `getRecipe`, `sendChat`), sent with `Authorization: Bearer <token>`.
@@ -61,7 +62,7 @@ phone / web app (mobile/)
 - **Platform-specific files**: `app-tabs.tsx` (native tabs) and `app-tabs.web.tsx` (web tabs). Keep both in sync when adding or renaming tabs.
 - **Env** (`mobile/.env`, git-ignored): `EXPO_PUBLIC_PROXY_URL`, `EXPO_PUBLIC_SERVER_URL`. These values are public; never put secrets in them.
 - **Mock mode** (`EXPO_PUBLIC_MOCK=1`): every function in `src/api/` returns fixed sample data from `src/api/mock.ts` and never calls the network. Set it on the command line only, never in `.env`. When you add or change an API function, add its mock branch too.
-- **Screenshots**: `scripts/screenshots.sh <out-dir> [screen...]` builds the web app in mock mode and saves iPhone-size PNGs with Playwright (headless; works on a Mac and in GitHub Actions). Name only the screens a change affects: `login`, `ingredients`, `suggestions`, `recipe`, `recipe-chat`, `profile`, `favourites`, `tastes`, `setup-basics`, `setup-diet`, `setup-done`. With no names it saves all of them. A new screen or tab needs a new entry in `scripts/screenshots/capture.mjs`.
+- **Screenshots**: `scripts/screenshots.sh <out-dir> [screen...]` builds the web app in mock mode and saves iPhone-size PNGs with Playwright (headless; works on a Mac and in GitHub Actions). Name only the screens a change affects: `login`, `ingredients`, `suggestions`, `recipe`, `recipe-chat`, `recipe-chat-resumed`, `profile`, `favourites`, `tastes`, `setup-basics`, `setup-diet`, `setup-done`. With no names it saves all of them. A new screen or tab needs a new entry in `scripts/screenshots/capture.mjs`.
 - **Icons**:
   - `assets/images/` holds icon, android-icon-foreground, android-icon-monochrome, splash-icon and favicon.
   - `public/apple-touch-icon.png` is for iPhone "Add to Home Screen".
@@ -69,7 +70,7 @@ phone / web app (mobile/)
 
 ### proxy/ (Cloudflare Worker)
 - `src/index.ts` handles `POST /suggest`, `/recipe` and `/chat`.
-- Model is `claude-haiku-4-5`. Suggest and recipe use forced tool use to get structured JSON; chat returns `{ message }`.
+- Model is `claude-haiku-4-5`. Suggest and recipe use forced tool use to get structured JSON; chat returns `{ message }`, or with `stream: true` the reply as streamed plain text.
 - **Auth**: each request checks `Authorization` against `${SERVER_URL}/me/check`. It fails closed: if the server is unreachable, the answer is 401.
 - **CORS**: answer `OPTIONS` first with 204. Wrap EVERY response, including errors, in `withCors()`.
 - **Config**:

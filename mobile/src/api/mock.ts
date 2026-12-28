@@ -72,6 +72,15 @@ export const MOCK_RECIPE: Recipe = {
 export const MOCK_CHAT_REPLY =
   "Yes, you can make it serve 4: use 8 eggs, double the spinach and feta, and cook it in two batches. If you have chilli flakes, a pinch with the garlic works well.";
 
+// Sends the mock reply word by word, like the real stream, until cancelled.
+export async function mockChatStream(onText: (text: string) => void, signal: AbortSignal) {
+  for (const [i, word] of MOCK_CHAT_REPLY.split(" ").entries()) {
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    if (signal.aborted) return;
+    onText(i === 0 ? word : ` ${word}`);
+  }
+}
+
 export const MOCK_FAVOURITES: FavouriteSummary[] = [
   { id: 1, title: "Tomato Egg Fried Rice", minutes: 20 },
   { id: 2, title: "Chickpea Shakshuka", minutes: 30 },

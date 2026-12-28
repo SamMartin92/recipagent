@@ -182,3 +182,85 @@ describe("proxy worker", () => {
 		expect(String(fetchMock.mock.calls[1][1].body)).not.toContain("Chopping level");
 	});
 });
+
+describe("proxy worker /chat", () => {
+	// One Anthropic server-sent event, as it appears on the wire.
+	const sse = (data: { type: string; [key: string]: unknown }) => `event: ${data.type}\ndata: ${JSON.stringify(data)}\n\n`;
+	const delta = (text: string) => sse({ type: "content_block_delta", delta: { type: "text_delta", text } });
+	const stop = sse({ type: "message_stop" });
+
+	// A fake Anthropic reply that arrives in the given network chunks.
+	function sseResponse(chunks: string[]): Response {
+		const encoder = new TextEncoder();
+		const body = new ReadableStream({
+			start(controller) {
+				for (const chunk of chunks) controller.enqueue(encoder.encode(chunk));
+				controller.close();
+			},
+		});
+		return new Response(body, { headers: { "Content-Type": "text/event-stream" } });
+	}
+
+	function mockAnthropic(reply: Response) {
+		const fetchMock = vi
+			.fn()
+			.mockResolvedValueOnce(new Response("ok", { status: 200 })) // /me/check
+			.mockResolvedValueOnce(reply); // Anthropic
+		vi.stubGlobal("fetch", fetchMock);
+		return fetchMock;
+	}
+
+	function chat(extra: object): Promise<Response> {
+		return call(
+			new Request("https://example.com/chat", {
+				method: "POST",
+				headers: { Authorization: "Bearer abc" },
+				body: JSON.stringify({
+					recipe: { title: "Omelette", steps: ["Cook."] },
+					ingredients: ["egg"],
+					messages: [{ role: "user", content: "Serve 4?" }],
+					...extra,
+				}),
+			}),
+		);
+	}
+
+	it("streams the reply as text, even when an event is split across chunks", async () => {
+		const wire = sse({ type: "ping" }) + delta("Yes, ") + delta("use 8 eggs.") + stop;
+		const middle = wire.indexOf("8 eggs"); // cuts the second delta in half
+		const fetchMock = mockAnthropic(sseResponse([wire.slice(0, middle), wire.slice(middle)]));
+
+		const res = await chat({ stream: true });
+
+		expect(res.status).toBe(200);
+		expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
+		expect(res.headers.get("Content-Type")).toContain("text/plain");
+		expect(await res.text()).toBe("Yes, use 8 eggs.");
+		expect(JSON.parse(fetchMock.mock.calls[1][1].body).stream).toBe(true);
+	});
+
+	it("fails the stream on an error event", async () => {
+		const error = sse({ type: "error", error: { message: "Overloaded" } });
+		mockAnthropic(sseResponse([delta("Yes"), error]));
+
+		const res = await chat({ stream: true });
+
+		await expect(res.text()).rejects.toThrow();
+	});
+
+	it("fails a stream that ends without message_stop", async () => {
+		mockAnthropic(sseResponse([delta("Yes")]));
+
+		const res = await chat({ stream: true });
+
+		await expect(res.text()).rejects.toThrow();
+	});
+
+	it("returns { message } when stream is not asked for", async () => {
+		mockAnthropic(Response.json({ content: [{ type: "text", text: "Yes." }] }));
+
+		const res = await chat({});
+
+		expect(await res.json()).toEqual({ message: "Yes." });
+	});
+});

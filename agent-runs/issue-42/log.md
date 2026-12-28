@@ -3,3 +3,4 @@
 - review r1: 2026-12-28 Claude Code/claude-sonnet-5-6: FAIL, 2 findings
 - implement: 2026-12-28 Claude Code/claude-sonnet-5-6: log.md only, checks pass (no app or Worker code changed), round 2 stopped at step 1 again: `npm install eventsource-parser` in proxy/ still needs approval, so review findings 1 and 2 are both unfixed; no deviations from the plan
 - review r2: 2026-12-28 Claude Code/claude-sonnet-5-6: FAIL, 2 findings
+- implement: 2026-12-28 Claude Code/claude-sonnet-5-6: proxy/src/index.ts, proxy/test/index.spec.ts, mobile (api/recipes.ts, api/mock.ts, types/recipe.ts, context/chats.tsx, app/_layout.tsx, app/recipe.tsx), screenshot scripts, AGENTS.md, checks pass (18 proxy tests), steps 2-11 done after Sam installed eventsource-parser; Expo docs lookup was blocked, so expo/fetch was checked against installed code; not tested on a real phone or against the live LLM; no design deviations
