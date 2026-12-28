@@ -1,0 +1,1 @@
+- plan: 2026-12-28 Claude Code/claude-opus-5-6: cap the login form at 448px (400px inputs) and centre it, via the `content` style in login.tsx
