@@ -1,2 +1,3 @@
 - plan: 2026-12-28 Claude Code/claude-opus-5-6: stream /chat as plain text (opt-in flag) and move recipe chats into a context above the navigator so replies survive screen changes; Expo, Cloudflare and npm lookups were blocked, so the implementer must check those APIs
 - implement: 2026-12-28 Claude Code/claude-sonnet-5-6: plan.md, log.md only (no app or Worker code), checks pass (unchanged code), stopped at step 1: `npm install eventsource-parser` in proxy/ needs an approval a headless run can't get, and the root install Sam mentioned is not in the repo; plan updated from feedback.md (effort high to medium, no Haiku for agent work, note on the install)
+- review r1: 2026-12-28 Claude Code/claude-sonnet-5-6: FAIL, 2 findings
