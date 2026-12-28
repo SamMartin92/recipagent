@@ -18,8 +18,8 @@ const isStringList = (x: unknown): x is string[] =>
 
 // ---------- Log in (username only; creates the account if it's new) ----------
 
-// POST /login  { username }  ->  { token, username }
-// New username: creates the account. Existing: checks the password.
+// POST /login  { username, password }  ->  { token, username, isNew }
+// New username: creates the account (isNew is true). Existing: checks the password.
 app.post("/login", async (c) => {
   const body = await c.req.json().catch(() => null);
   const username = typeof body?.username === "string" ? body.username.trim() : "";
@@ -58,7 +58,7 @@ app.post("/login", async (c) => {
   const token = randomUUID();
   db.prepare("INSERT INTO sessions (token, user_id) VALUES (?, ?)").run(token, user.id);
 
-  return c.json({ token, username: user.username });
+  return c.json({ token, username: user.username, isNew: !existing });
 });
 
 // ---------- Session check: every /me/* route needs a valid token ----------

@@ -11,7 +11,10 @@ import type { Recipe, Suggestion } from "../types/recipe";
 // Expo replaces process.env.EXPO_PUBLIC_* with its value when the app is built.
 export const MOCK = process.env.EXPO_PUBLIC_MOCK === "1";
 
-export const MOCK_LOGIN: LoginResult = { token: "mock-token", username: "sam" };
+export const MOCK_LOGIN: LoginResult = { token: "mock-token", username: "sam", isNew: false };
+
+// Logging in as "newcook" in mock mode behaves like creating a new account.
+export const MOCK_NEW_LOGIN: LoginResult = { token: "mock-token", username: "newcook", isNew: true };
 
 export const MOCK_PROFILE: Profile = {
   basics: ["Oil", "Salt", "Pepper"],
